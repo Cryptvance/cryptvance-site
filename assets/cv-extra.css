@@ -61,3 +61,16 @@
 .cv-news-row{position:relative}
 .cv-news-row .cv-news-it{border-radius:14px;padding-bottom:12px}
 .cv-news-row .cv-news-act{position:absolute;right:12px;bottom:8px;padding:0}
+/* v102: market table = # / coin tag / price / market cap / 24h / 24h trend */
+.cv-nm b{font-size:1.02em;letter-spacing:.02em}
+.cv-tbl td.cv-sp{padding-top:4px;padding-bottom:4px;width:76px}
+.cv-sp svg{width:64px;height:24px}
+@media (max-width:560px){.cv-tbl td.cv-sp{width:68px}}
+@media (max-width:560px){
+  .cv-tbl{font-size:14px}
+  .cv-tbl th{font-size:11px;letter-spacing:.04em}
+  .cv-tbl td,.cv-tbl th{padding:8px 4px}
+  .cv-tbl .cv-rk{width:20px}
+  .cv-nm{gap:6px}.cv-nm img{width:20px;height:20px}
+  .cv-tbl td.cv-sp{width:56px}.cv-sp svg{width:52px;height:22px}
+}

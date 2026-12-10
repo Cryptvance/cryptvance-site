@@ -6,3 +6,7 @@
 [[edge_functions]]
   function = "news-card"
   path = "/news/*"
+
+[[edge_functions]]
+  function = "rss-proxy"
+  path = "/api/rss"

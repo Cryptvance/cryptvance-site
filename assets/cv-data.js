@@ -81,19 +81,35 @@
         return jfetch('https://api.coinpaprika.com/v1/tickers?quotes=USD', 'json', 25000).then(function (l) {
           return clean(l.map(function (c) {
             var q = c.quotes && c.quotes.USD || {};
-            return { id: c.id, pp: 1, symbol: (c.symbol || '').toLowerCase(), name: c.name, image: 'https://static.coinpaprika.com/coin/' + c.id + '/logo.png', price: q.price, mcap: q.market_cap, c24: q.percent_change_24h, c7: q.percent_change_7d, c30: q.percent_change_30d };
+            return { id: c.id, pp: 1, symbol: (c.symbol || '').toLowerCase(), name: c.name, image: 'https://static.coinpaprika.com/coin/' + c.id + '/logo.png', price: q.price, mcap: q.market_cap, c24: q.percent_change_24h };
           }));
         });
       },
       function () {
-        var u = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&price_change_percentage=24h,7d,30d&page=';
+        var u = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&price_change_percentage=24h&page=';
         return Promise.all([jfetch(u + 1, 'json', 15000), jfetch(u + 2, 'json', 15000).catch(function () { return []; })]).then(function (a) {
           return clean(a[0].concat(a[1]).map(function (c) {
-            return { id: c.id, symbol: c.symbol, name: c.name, image: c.image, price: c.current_price, mcap: c.market_cap, c24: c.price_change_percentage_24h_in_currency, c7: c.price_change_percentage_7d_in_currency, c30: c.price_change_percentage_30d_in_currency };
+            return { id: c.id, symbol: c.symbol, name: c.name, image: c.image, price: c.current_price, mcap: c.market_cap, c24: c.price_change_percentage_24h_in_currency };
           }));
         });
       }
     ]);
+  };
+
+  /* ---- 24h mini-charts for the table: one CoinGecko call per 250 coins carries a 7-day hourly series; we keep the last 24 points.
+     Returns [[geckoId, symbol, name, [prices...]], ...] for the top 500. Coins outside it are filled in lazily with CV.history. ---- */
+  CV.sparks = function () {
+    return CV.get('sparks24', 600000, [function () {
+      var u = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&sparkline=true&page=';
+      return Promise.all([jfetch(u + 1, 'json', 20000), jfetch(u + 2, 'json', 20000).catch(function () { return []; })]).then(function (a) {
+        var out = [];
+        a[0].concat(a[1]).forEach(function (c) {
+          var p = c.sparkline_in_7d && c.sparkline_in_7d.price;
+          if (p && p.length > 24) out.push([c.id, String(c.symbol).toLowerCase(), String(c.name).toLowerCase(), p.slice(-24).map(function (v) { return +Number(v).toPrecision(6); })]);
+        });
+        return out;
+      });
+    }]);
   };
 
   /* ---- Price history: CoinGecko, then CryptoCompare ---- */
@@ -134,18 +150,26 @@
       });
     };
   }
+  /* Our own first-party feed proxy (netlify/edge-functions/rss-proxy.js): same origin, allow-listed publishers only, cached at the edge. */
   function xml(feed, name) {
     return function () {
-      return fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(feed)).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (t) {
+      return jfetch('/api/rss?url=' + encodeURIComponent(feed), 'text', 9000).then(function (t) {
         var doc = new DOMParser().parseFromString(t, 'text/xml'), out = [];
-        Array.prototype.forEach.call(doc.querySelectorAll('item'), function (i) {
+        if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+        Array.prototype.forEach.call(doc.getElementsByTagName('item'), function (i) {
           var g = function (k) { var e = i.getElementsByTagName(k)[0]; return e ? e.textContent : ''; };
-          out.push({ title: plain(g('title')), url: g('link').trim(), source: name, ts: Date.parse(g('pubDate')) || 0, img: '', desc: plain(g('description')).slice(0, 600) });
+          var im = '', m = i.getElementsByTagName('media:thumbnail')[0] || i.getElementsByTagName('media:content')[0], en = i.getElementsByTagName('enclosure')[0];
+          if (m && m.getAttribute('url')) im = m.getAttribute('url');
+          else if (en && /^image\//.test(en.getAttribute('type') || '') && en.getAttribute('url')) im = en.getAttribute('url');
+          if (!/^https:\/\//.test(im)) im = '';
+          out.push({ title: plain(g('title')), url: g('link').trim(), source: name, ts: Date.parse(g('pubDate')) || 0, img: im, desc: plain(g('description')).slice(0, 600) });
         });
         if (!out.length) throw new Error('empty'); return out;
       });
     };
   }
+  /* each feed: our proxy first, rss2json only if that fails */
+  function feed(url, name) { var a = xml(url, name), b = rss(url, name); return function () { return a().catch(b); }; }
   var newsP = null;
   CV.news = function () {
     var c = null; try { c = JSON.parse(localStorage.getItem('cvd:news2') || 'null'); } catch (e) {}
@@ -163,17 +187,13 @@
       var list = merge([first]);
       /* v95: always pull the crypto desks plus two general-finance feeds, so the importance filter has enough to choose from. */
       return Promise.all([
-        safe(rss('https://cointelegraph.com/rss', 'Cointelegraph')),
-        safe(rss('https://www.coindesk.com/arc/outboundfeeds/rss/', 'CoinDesk')),
-        safe(rss('https://decrypt.co/feed', 'Decrypt')),
-        safe(rss('https://bitcoinmagazine.com/feed', 'Bitcoin Magazine')),
-        safe(rss('https://www.cnbc.com/id/10000664/device/rss/rss.html', 'CNBC')),
-        safe(rss('https://www.cnbc.com/id/100003114/device/rss/rss.html', 'CNBC'))
-      ]).then(function (all) {
-        var l2 = merge([list].concat(all));
-        if (l2.length) return l2;
-        return Promise.all([safe(xml('https://cointelegraph.com/rss', 'Cointelegraph')), safe(xml('https://decrypt.co/feed', 'Decrypt'))]).then(merge);
-      });
+        safe(feed('https://cointelegraph.com/rss', 'Cointelegraph')),
+        safe(feed('https://www.coindesk.com/arc/outboundfeeds/rss/', 'CoinDesk')),
+        safe(feed('https://decrypt.co/feed', 'Decrypt')),
+        safe(feed('https://bitcoinmagazine.com/feed', 'Bitcoin Magazine')),
+        safe(feed('https://www.cnbc.com/id/10000664/device/rss/rss.html', 'CNBC')),
+        safe(feed('https://www.cnbc.com/id/100003114/device/rss/rss.html', 'CNBC'))
+      ]).then(function (all) { return merge([list].concat(all)); });
     }).then(function (list) {
       if (list.length) { try { localStorage.setItem('cvd:news2', JSON.stringify({ t: Date.now(), d: list })); } catch (e) {} return { data: list, stale: false, t: Date.now() }; }
       if (c && c.d) return { data: c.d, stale: true, t: c.t };
@@ -198,9 +218,9 @@
     var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
   };
-  CV.spark = function (vals, w, h) {
+  CV.spark = function (vals, w, h, label) {
     w = w || 110; h = h || 32;
-    var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': '7-day price trend' });
+    var svg = s('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': label || '7-day price trend' });
     if (!vals || vals.length < 2) { svg.appendChild(s('line', { x1: 4, x2: w - 4, y1: h / 2, y2: h / 2, stroke: 'currentColor', 'stroke-opacity': '.3', 'stroke-dasharray': '3 3' })); return svg; }
     var step = Math.max(1, Math.floor(vals.length / 48)), v = [];
     for (var i = 0; i < vals.length; i += step) v.push(vals[i]);
