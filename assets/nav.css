@@ -36,3 +36,4 @@ footer img{width:auto}
 @media (prefers-reduced-motion:reduce){.menu{animation:none}.bars,.bars::before,.bars::after{transition:none}}
 
 .menu{max-height:calc(100vh - 90px);overflow:auto}
+@media(max-width:600px){.menu{gap:0;padding:6px 8px 10px}.menu a{padding:9px 14px;border-radius:12px}.menu a b{font-size:16px}.menu a small{display:none}.menu .mg{margin:12px 10px 2px}.menu .mg:first-child{margin-top:4px}}
