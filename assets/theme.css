@@ -1,0 +1,168 @@
+/* Self-hosted Inter (latin subset). Plus Jakarta Sans still loads from Google Fonts. */
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/inter-500.woff) format("woff")}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/inter-700.woff) format("woff")}
+@font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/inter-800.woff) format("woff")}
+/* Cryptvance theme layer (v71).
+   One source of truth for light and dark. Loaded LAST on every page, so it wins over the
+   page styles and the older stylesheets. Every surface that used to be hard-coded dark
+   (header, menu, hero, footer, tooltips, newsletter box, figures) now reads these tokens. */
+
+/* ---------- tokens: LIGHT is the base ---------- */
+:root{
+  color-scheme:light;
+  --bg:#f4f7fb;--surface:#fff;--text:#0b1020;--muted:#4b5870;--accent:#0a7a68;--gold:#8a6a1f;--line:#dde4ef;
+  --on-gold:#fff;--on-accent:#fff;
+  --nav-bg:#fff;--nav-line:rgba(138,106,31,.30);--nav-shadow:0 2px 12px rgba(11,16,32,.08);
+  --chrome-fg:#0b1020;--chrome-muted:#4b5870;--chrome-line:#dde4ef;--chrome-hover:#eef3fa;--chrome-accent:#8a6a1f;--chrome-link:#0a7a68;
+  --hero-bg:radial-gradient(900px 380px at 85% -20%,rgba(138,106,31,.13) 0,transparent 60%),linear-gradient(180deg,#fff 0,#e8f0fa 100%);
+  --hero-fg:#0b1020;--hero-muted:#4b5870;--hero-title:#0b1020;--hero-line:rgba(138,106,31,.30);
+  --ghost-line:#b4c0d6;--trust:#5a4a1f;
+  --foot-bg:#e9eff8;--foot-legal:#4b5870;
+  --tip-bg:#fff;--tip-fg:#0b1020;--tip-line:#dde4ef;
+  --neg:#c0262f;--row-hover:rgba(10,122,104,.08);
+  --glow:rgba(138,106,31,.28);--shadow-h:0 10px 28px rgba(11,16,32,.12);--shadow-menu:0 22px 44px rgba(11,16,32,.18);
+  --pulse:rgba(10,122,104,.55);--pulse0:rgba(10,122,104,0);
+  --flash-up:rgba(10,122,104,.22);--flash-dn:rgba(192,38,47,.18);--warn:#8a5a00;
+}
+/* ---------- tokens: DARK (explicit choice, or OS dark when no choice is stored) ---------- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b1020;--surface:#121a33;--text:#e6fffa;--muted:#9aa7c0;--accent:#2de2c4;--gold:#e0bf7a;--line:#1f2a4d;
+    --on-gold:#0b1020;--on-accent:#0b1020;
+    --nav-bg:#0b1020;--nav-line:rgba(224,191,122,.22);--nav-shadow:0 2px 14px rgba(0,0,0,.25);
+    --chrome-fg:#e6fffa;--chrome-muted:#9aa7c0;--chrome-line:#1f2a4d;--chrome-hover:#121a33;--chrome-accent:#e0bf7a;--chrome-link:#2de2c4;
+    --hero-bg:radial-gradient(900px 400px at 85% -10%,#2a2457 0,transparent 60%),linear-gradient(180deg,#0a0f1e 0,#0d1530 100%);
+    --hero-fg:#e6fffa;--hero-muted:#b9c6dd;--hero-title:#f4ecd8;--hero-line:rgba(224,191,122,.28);
+    --ghost-line:#3a4a78;--trust:#cdbf9a;
+    --foot-bg:#0b1020;--foot-legal:#7d8aa6;
+    --tip-bg:#0b1020;--tip-fg:#e6fffa;--tip-line:#1f2a4d;
+    --neg:#ff7a8a;--row-hover:rgba(45,226,196,.08);
+    --glow:rgba(224,191,122,.25);--shadow-h:0 10px 28px rgba(0,0,0,.18);--shadow-menu:0 22px 44px rgba(0,0,0,.5);
+    --pulse:rgba(45,226,196,.6);--pulse0:rgba(45,226,196,0);
+    --flash-up:rgba(45,226,196,.35);--flash-dn:rgba(255,122,138,.35);--warn:#f5c542;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1020;--surface:#121a33;--text:#e6fffa;--muted:#9aa7c0;--accent:#2de2c4;--gold:#e0bf7a;--line:#1f2a4d;
+  --on-gold:#0b1020;--on-accent:#0b1020;
+  --nav-bg:#0b1020;--nav-line:rgba(224,191,122,.22);--nav-shadow:0 2px 14px rgba(0,0,0,.25);
+  --chrome-fg:#e6fffa;--chrome-muted:#9aa7c0;--chrome-line:#1f2a4d;--chrome-hover:#121a33;--chrome-accent:#e0bf7a;--chrome-link:#2de2c4;
+  --hero-bg:radial-gradient(900px 400px at 85% -10%,#2a2457 0,transparent 60%),linear-gradient(180deg,#0a0f1e 0,#0d1530 100%);
+  --hero-fg:#e6fffa;--hero-muted:#b9c6dd;--hero-title:#f4ecd8;--hero-line:rgba(224,191,122,.28);
+  --ghost-line:#3a4a78;--trust:#cdbf9a;
+  --foot-bg:#0b1020;--foot-legal:#7d8aa6;
+  --tip-bg:#0b1020;--tip-fg:#e6fffa;--tip-line:#1f2a4d;
+  --neg:#ff7a8a;--row-hover:rgba(45,226,196,.08);
+  --glow:rgba(224,191,122,.25);--shadow-h:0 10px 28px rgba(0,0,0,.18);--shadow-menu:0 22px 44px rgba(0,0,0,.5);
+  --pulse:rgba(45,226,196,.6);--pulse0:rgba(45,226,196,0);
+  --flash-up:rgba(45,226,196,.35);--flash-dn:rgba(255,122,138,.35);--warn:#f5c542;
+}
+:root[data-theme="light"]{color-scheme:light}
+
+/* ---------- page ---------- */
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text)}
+::selection{background:var(--accent);color:var(--on-accent)}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* smooth switch, only while the toggle is animating (class set by theme.js) */
+@media (prefers-reduced-motion:no-preference){
+  html.cv-anim,html.cv-anim *,html.cv-anim *::before,html.cv-anim *::after{transition:background-color .25s ease,color .25s ease,border-color .25s ease,fill .25s ease,stroke .25s ease,box-shadow .25s ease!important}
+}
+
+/* ---------- logo: one image per theme ---------- */
+.logo-l{display:none}
+:root[data-theme="light"] .logo-d{display:none}
+:root[data-theme="light"] .logo-l{display:block}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme]) .logo-d{display:none}
+  :root:not([data-theme]) .logo-l{display:block}
+}
+
+/* ---------- header, toggle, menu ---------- */
+.nav{background:var(--nav-bg);color:var(--chrome-fg);border-bottom:1px solid var(--nav-line);box-shadow:var(--nav-shadow)}
+.follow,.theme,.menu-btn{color:var(--chrome-accent);border:1px solid var(--chrome-accent)}
+.menu-btn[aria-expanded="true"]{background:var(--chrome-accent);color:var(--on-gold)}
+.menu{background:var(--nav-bg);border-top:1px solid var(--chrome-line);border-bottom:1px solid var(--chrome-line);box-shadow:var(--shadow-menu)}
+@media (min-width:720px){.menu{border:1px solid var(--chrome-line)}}
+@media (max-width:719px){.menu{border:0;box-shadow:none}}
+.menu a{color:var(--chrome-fg)}
+.menu a small{color:var(--chrome-muted)}
+.menu a:hover,.menu a:focus-visible{background:var(--chrome-hover)}
+.menu a:focus-visible{box-shadow:inset 0 0 0 2px var(--chrome-accent)}
+.menu a[aria-current="page"]{background:var(--chrome-accent);color:var(--on-gold)}
+.menu a[aria-current="page"] small{color:var(--on-gold);opacity:.82}
+.menu a[target]{border:1px dashed var(--chrome-line)}
+.menu .mg{color:var(--chrome-accent)}
+.subnav{background:var(--nav-bg);border-top:1px solid var(--chrome-line)}
+.subnav a{color:var(--chrome-muted)}
+.subnav a[aria-current]{background:var(--chrome-accent);color:var(--on-gold)}
+
+
+/* ---------- hero ---------- */
+.hero{background:var(--hero-bg);color:var(--hero-fg);border-bottom:1px solid var(--hero-line)}
+.hero p{color:var(--hero-muted)}
+.hero h1.pill{color:var(--hero-title)}
+.hero .eyebrow,.hero .rule{color:var(--gold)}
+.hero .rule{background:var(--gold)}
+.trust{color:var(--trust)}
+.trust li:before{color:var(--gold)}
+
+/* ---------- buttons, pills, chips ---------- */
+.pill{background:var(--gold);color:var(--on-gold)}
+.btn{background:var(--gold);color:var(--on-gold)}
+.btn:hover{box-shadow:0 8px 20px var(--glow)}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--hero-fg);border:1px solid var(--ghost-line)}
+.btn.ghost:hover{background:var(--chrome-hover);box-shadow:none}
+.btn-off{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip[aria-pressed="true"],.cv-ranges button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.hero-search button{background:var(--accent);color:var(--on-accent)}
+.hero-search:focus-within{box-shadow:0 0 0 3px var(--glow)}
+.skip{background:var(--accent);color:var(--on-accent)}
+.sp-steps li::before{color:var(--on-accent)}
+
+/* ---------- cards, tables, tooltips, dialogs ---------- */
+.tile:hover,.box:hover{border-color:var(--gold);box-shadow:var(--shadow-h)}
+.cv-tbl tbody tr:hover,.cv-tbl tbody tr.on{background:var(--row-hover)}
+.cv-tip{background:var(--tip-bg);color:var(--tip-fg);border:1px solid var(--tip-line)}
+.cv-dot{stroke:var(--surface)}
+.cv-ch.dn,.btc-ch.dn b,.neg{color:var(--neg)}
+.v-hi{border-color:var(--neg)}
+.v-ok{border-color:var(--gold)}
+.sp-warn{border-color:var(--warn)}
+figure{background:var(--surface)}
+figcaption{background:var(--surface);color:var(--accent)}
+#lb img{background:var(--surface)}
+.feed{background:var(--surface)}
+.feed a.twitter-timeline{color:var(--muted)}
+#news-msg{color:var(--accent)}
+.goal-bar:hover,.goal-bar:focus-visible{box-shadow:var(--shadow-h)}
+
+/* newsletter box: a dark card in dark mode, a normal card in light mode */
+.news{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.news p{color:var(--muted)}
+.news input[type=email]{color:var(--text);background:var(--bg);border:1px solid var(--line)}
+.news input[type=email]::placeholder{color:var(--muted)}
+.news .note{color:var(--muted)}
+
+/* ---------- footer ---------- */
+footer{background:var(--foot-bg);color:var(--chrome-muted);border-top:1px solid var(--chrome-line)}
+footer a{color:var(--chrome-link)}
+footer h3{color:var(--chrome-fg)}
+footer .ft-note{border-top:1px solid var(--chrome-line)}
+footer .ft-legal{color:var(--foot-legal)}
+footer .ft-legal a{color:var(--chrome-link)}
+
+/* ---------- text pages (privacy, disclaimer ...) ---------- */
+.doc ul{margin:8px 0 12px;padding-left:22px}
+.doc li{color:var(--muted);margin:6px 0}
+.doc li b{color:var(--text)}
+
+/* footer: X link + theme switch */
+.ft-social{display:flex;align-items:center;justify-content:center;gap:26px;max-width:1100px;margin:10px auto 0}
+footer .ft-social a,footer .ft-social .theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--foot-legal);cursor:pointer;font:inherit;text-decoration:none;transition:color .15s,background .15s}
+footer .ft-social a:hover,footer .ft-social .theme:hover,footer .ft-social a:focus-visible,footer .ft-social .theme:focus-visible{color:var(--chrome-link);background:rgba(127,127,127,.14)}
+.ft-sep{width:1px;height:26px;background:currentColor;opacity:.25;color:var(--foot-legal)}

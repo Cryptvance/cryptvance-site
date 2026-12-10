@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+
+# Redirects live in _redirects and headers in _headers (single source each).
+
+[[edge_functions]]
+  function = "news-card"
+  path = "/news/*"

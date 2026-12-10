@@ -1,0 +1,21 @@
+#course{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+#course h2{margin:8px 0 10px}#course h3{margin:20px 0 8px}#course h4{margin:14px 0 6px}
+#course progress{width:100%;height:10px;accent-color:var(--accent,#2de2c4);margin:8px 0}
+.cq-meta{color:var(--muted,#6b7794);font-size:14px}
+.cq-list{display:grid;gap:10px;margin:16px 0}
+.cq-mod{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line,#d9deea);border-radius:14px;background:var(--surface,#fff);color:var(--text,#0b1020);text-decoration:none}
+.cq-mod small{display:block;color:var(--muted,#6b7794);margin-top:2px}
+.cq-n{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--accent,#2de2c4);color:var(--on-accent,#0b1020)}
+.cq-final,.cq-box,.cq-tip{border:1px solid var(--line,#d9deea);border-radius:14px;background:var(--surface,#fff);padding:16px;margin:16px 0}
+.cq-btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px;background:var(--accent,#2de2c4);color:var(--on-accent,#0b1020);margin:8px 8px 0 0}
+.cq-btn.alt{background:transparent;color:var(--text,#0b1020);border:1px solid var(--line,#aab3cc)}
+.cq-btn:disabled{opacity:.45;cursor:not-allowed}
+.cq-back,.cq-more{color:var(--text,#0b1020);font-weight:700}.cq-more{display:inline-block;margin-top:10px}
+.cq-opts{display:grid;gap:10px;margin:14px 0}
+.cq-o{text-align:left;font:inherit;padding:14px;border-radius:12px;border:1px solid var(--line,#aab3cc);background:var(--surface,#fff);color:var(--text,#0b1020);cursor:pointer}
+.cq-o.sel{border-color:var(--accent,#2de2c4);outline:2px solid var(--accent,#2de2c4)}
+.cq-o.ok{border-color:#1f9d55;background:rgba(31,157,85,.15)}.cq-o.bad{border-color:var(--neg,#d64545);background:rgba(214,69,69,.15)}
+.cq-fb{margin:8px 0;min-height:1em}
+.cq-rev{border-top:1px solid var(--line,#d9deea);padding:12px 0}.cq-rev p{margin:4px 0}.cq-rev .ok{color:#1f9d55}.cq-rev .bad{color:var(--neg,#d64545)}
+.cq-lab{display:block;font-weight:700;margin:12px 0}.cq-lab input{display:block;width:100%;margin-top:6px;padding:12px;font:inherit;border-radius:10px;border:1px solid var(--line,#aab3cc);background:var(--surface,#fff);color:var(--text,#0b1020)}
+.cq-cv{width:100%;height:auto;border:1px solid var(--line,#d9deea);border-radius:8px;display:block;margin:12px 0}
