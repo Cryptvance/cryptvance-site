@@ -61,7 +61,7 @@
     var f = el('div', 'cq-final'); add(f, el('h3', '', 'Final assessment'));
     if (n < M.length) add(f, el('p', '', 'Unlocks when all 10 modules are complete.'));
     else add(f, el('p', '', st.f ? 'Best score: ' + st.f.best + ' / ' + Q.length + '.' : '50 questions. You need 40 correct.'), link('course.html#final', st.f ? 'Take the final again' : 'Start the final'));
-    if (st.f && st.f.pass) add(f, el('p', '', ''), link('course.html#certificate', 'Get your certificate', 'cq-btn alt'));
+    if (st.f && st.f.pass) add(f, link('course.html#certificate', 'Get your certificate', 'cq-btn alt'));
     root.appendChild(f);
     root.appendChild(el('p', 'cq-meta', 'Educational content, not financial advice. The certificate marks completion of this course. It is not an accredited qualification.'));
   }
