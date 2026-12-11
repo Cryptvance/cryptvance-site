@@ -25,6 +25,23 @@
   function refresh() {
     CV.height().then(function (r) { show(r.data, false); }).catch(function () { show(LAST + Math.floor((Date.now() - LAST_TS) / 600000), true); });
   }
+  /* Add-to-calendar reminder (.ics). The date is an estimate, so the reminder fires a week early. */
+  var note = $('hv-note');
+  if (note && note.parentNode && window.Blob && window.URL) {
+    var cal = document.createElement('button'); cal.type = 'button'; cal.className = 'btn alt hv-cal'; cal.textContent = 'Add halving reminder to calendar';
+    cal.onclick = function () {
+      var d = new Date(target), y = d.getFullYear(), m = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2), e = new Date(target + 86400000);
+      var end = e.getFullYear() + ('0' + (e.getMonth() + 1)).slice(-2) + ('0' + e.getDate()).slice(-2);
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cryptvance//Halving//EN', 'BEGIN:VEVENT', 'UID:halving-' + y + m + dd + '@cryptvance.netlify.app',
+        'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), 'DTSTART;VALUE=DATE:' + y + m + dd, 'DTEND;VALUE=DATE:' + end,
+        'SUMMARY:Bitcoin halving (estimated date)', 'DESCRIPTION:Estimated from block height. Blocks arrive about every 10 minutes so the real date can shift by days. Live countdown: https://cryptvance.netlify.app/halving.html',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Bitcoin halving is expected in about a week', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), a = document.createElement('a');
+      a.href = u; a.download = 'bitcoin-halving.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      try { window.umami && window.umami.track('halving_calendar'); } catch (x) {}
+    };
+    note.parentNode.insertBefore(cal, note.nextSibling);
+  }
   show(LAST + Math.floor((Date.now() - LAST_TS) / 600000), true); tick(); refresh();
   setInterval(tick, 1000); setInterval(function () { if (!document.hidden) refresh(); }, 60000);
   /* BTC chart */

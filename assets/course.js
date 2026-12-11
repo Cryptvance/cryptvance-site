@@ -11,7 +11,7 @@
   function track(n) { try { window.umami && window.umami.track(n); } catch (e) {} }
   function doneCount() { return M.filter(function (m) { return st.m[m.id]; }).length; }
   function list(items, tag) { var u = el(tag || 'ul'); items.forEach(function (x) { u.appendChild(el('li', '', x)); }); return u; }
-  function prog(v, max) { var p = el('progress'); p.max = max; p.value = v; return p; }
+  function prog(v, max) { var p = el('progress'); p.max = max; p.value = v; p.setAttribute('aria-label', 'Progress'); return p; }
 
   /* One quiz engine. mode 'practice' shows the answer at once; 'exam' only at the end. */
   function quiz(box, qs, mode, onDone) {
@@ -20,21 +20,22 @@
       box.textContent = '';
       var q = qs[i], chosen = -1, opts = shuffle(q.a.map(function (t, k) { return { t: t, ok: k === 0 }; }));
       add(box, el('p', 'cq-meta', 'Question ' + (i + 1) + ' of ' + qs.length), prog(i, qs.length), el('h3', 'cq-q', q.q));
+      var qh = box.querySelector('h3'); qh.id = 'cq-qh'; qh.tabIndex = -1; if (i > 0) qh.focus({ preventScroll: true });
       var wrap = el('div', 'cq-opts'), btns = [], next = el('button', 'cq-btn', i + 1 < qs.length ? 'Next' : (mode === 'exam' ? 'Finish' : 'Done'));
       next.type = 'button'; next.disabled = true;
-      var fb = el('div', 'cq-fb'); fb.setAttribute('aria-live', 'polite');
+      var fb = el('div', 'cq-fb'); fb.setAttribute('aria-live', 'polite'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-labelledby', 'cq-qh');
       opts.forEach(function (o, k) {
         var b = el('button', 'cq-o', o.t); b.type = 'button'; btns.push(b);
         b.onclick = function () {
           if (mode === 'practice') {
             if (chosen > -1) return; chosen = k;
-            btns.forEach(function (x, j) { x.disabled = true; if (opts[j].ok) x.classList.add('ok'); });
-            if (!o.ok) b.classList.add('bad');
+            btns.forEach(function (x, j) { x.disabled = true; if (opts[j].ok) { x.classList.add('ok'); x.setAttribute('aria-label', opts[j].t + ' (correct answer)'); } });
+            if (!o.ok) { b.classList.add('bad'); b.setAttribute('aria-label', o.t + ' (your answer, incorrect)'); }
             fb.textContent = (o.ok ? 'Correct. ' : 'Not quite. ') + q.e;
           } else {
             chosen = k; btns.forEach(function (x, j) { x.classList.toggle('sel', j === k); x.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
           }
-          next.disabled = false;
+          next.disabled = false; if (mode === 'practice') next.focus({ preventScroll: true });
         };
         wrap.appendChild(b);
       });
@@ -149,7 +150,11 @@
     dl.onclick = function () {
       cv.toBlob(function (b) { if (!b) return; var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'cryptvance-security-certificate.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); track('course_certificate'); }, 'image/png');
     };
-    add(root, lab, cv, dl); r();
+    var shm = 'I completed the Cryptvance crypto security course and passed the final. Learn the basics for free:', shu = 'https://cryptvance.netlify.app/course.html',
+      sh = el('div', 'cq-share'), sx = link('https://x.com/intent/post?text=' + encodeURIComponent(shm) + '&url=' + encodeURIComponent(shu) + '&via=Cryptvance', 'Share on X', 'cq-btn alt'),
+      sw = link('https://wa.me/?text=' + encodeURIComponent(shm + ' ' + shu), 'Share on WhatsApp', 'cq-btn alt');
+    [sx, sw].forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; a.onclick = function () { track('course_share'); }; sh.appendChild(a); });
+    add(root, lab, cv, dl, sh); r();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(r);
   }
 

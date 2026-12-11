@@ -27,17 +27,18 @@
     function show() {
       box.textContent = '';
       var q = qs[i], chosen = -1, opts = shuffle(q.a.map(function (t, k) { return { t: t, ok: k === 0 }; }));
-      var p = el('progress'); p.max = qs.length; p.value = i;
+      var p = el('progress'); p.max = qs.length; p.value = i; p.setAttribute('aria-label', 'Quiz progress');
       add(box, el('p', 'cq-meta', 'Question ' + (i + 1) + ' of ' + qs.length), p, el('h3', 'cq-q', q.q));
+      var qh = box.querySelector('h3'); qh.id = 'cq-qh'; qh.tabIndex = -1; if (i > 0) qh.focus({ preventScroll: true });
       var wrap = el('div', 'cq-opts'), btns = [], fb = el('div', 'cq-fb'), next = el('button', 'cq-btn', i + 1 < qs.length ? 'Next' : 'See result');
-      fb.setAttribute('aria-live', 'polite'); next.type = 'button'; next.disabled = true;
+      fb.setAttribute('aria-live', 'polite'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-labelledby', 'cq-qh'); next.type = 'button'; next.disabled = true;
       opts.forEach(function (o) {
         var b = el('button', 'cq-o', o.t); b.type = 'button'; btns.push(b);
         b.onclick = function () {
           if (chosen > -1) return; chosen = 1;
-          btns.forEach(function (x, j) { x.disabled = true; if (opts[j].ok) x.classList.add('ok'); });
-          if (o.ok) score++; else b.classList.add('bad');
-          fb.textContent = (o.ok ? 'Correct. ' : 'Not quite. ') + q.e; next.disabled = false;
+          btns.forEach(function (x, j) { x.disabled = true; if (opts[j].ok) { x.classList.add('ok'); x.setAttribute('aria-label', opts[j].t + ' (correct answer)'); } });
+          if (o.ok) score++; else { b.classList.add('bad'); b.setAttribute('aria-label', o.t + ' (your answer, incorrect)'); }
+          fb.textContent = (o.ok ? 'Correct. ' : 'Not quite. ') + q.e; next.disabled = false; next.focus({ preventScroll: true });
         };
         wrap.appendChild(b);
       });
@@ -47,10 +48,17 @@
     function done() {
       if (best[z.id] == null || score > best[z.id]) { best[z.id] = score; save(); }
       track('quiz_' + z.id); box.textContent = '';
+      var rh = el('h3', '', 'You scored ' + score + ' / ' + qs.length); rh.tabIndex = -1;
       var k = D.quizzes.indexOf(z), nx = D.quizzes[(k + 1) % D.quizzes.length];
       var retry = el('button', 'cq-btn alt', 'Try again'); retry.type = 'button'; retry.onclick = route;
-      add(box, el('h3', '', 'You scored ' + score + ' / ' + qs.length), el('p', '', score === qs.length ? 'Perfect score.' : score >= 4 ? 'Strong result.' : 'Worth another go. Read the explanations and retry.'),
+      add(box, rh, el('p', '', score === qs.length ? 'Perfect score.' : score >= 4 ? 'Strong result.' : 'Worth another go. Read the explanations and retry.'),
         link('quizzes.html#' + nx.id, 'Next: ' + nx.title), retry, link('scams.html', 'Scam alerts', 'cq-btn alt'));
+      rh.focus({ preventScroll: true });
+      var msg = 'I scored ' + score + '/' + qs.length + ' on the Cryptvance \u201c' + z.title + '\u201d quiz. Can you beat me?', pg = 'https://cryptvance.netlify.app/quizzes.html#' + z.id;
+      var sh = el('div', 'cq-share'), x = link('https://x.com/intent/post?text=' + encodeURIComponent(msg) + '&url=' + encodeURIComponent(pg) + '&via=Cryptvance', 'Share on X', 'cq-btn alt'),
+        w = link('https://wa.me/?text=' + encodeURIComponent(msg + ' ' + pg), 'Share on WhatsApp', 'cq-btn alt');
+      [x, w].forEach(function (a) { a.target = '_blank'; a.rel = 'noopener'; a.onclick = function () { track('quiz_share'); }; sh.appendChild(a); });
+      box.appendChild(sh);
     }
     show();
   }
