@@ -1,6 +1,6 @@
 (function(){var q=document.getElementById("q"),res=document.getElementById("res"),msg=document.getElementById("msg"),data=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function load(){return data?Promise.resolve(data):fetch("/assets/search-index.json?v=106").then(function(r){return r.json()}).then(function(d){data=d;return d})}
+function load(){return data?Promise.resolve(data):fetch("/assets/search-index.json?v=108").then(function(r){return r.json()}).then(function(d){data=d;return d})}
 function run(){var t=q.value.trim().toLowerCase();res.innerHTML="";
 if(t.length<2){msg.textContent="Type at least 2 letters.";return}
 var w=t.split(/\s+/);

@@ -3,13 +3,14 @@
   'use strict';
   var CV = window.CV, $ = function (i) { return document.getElementById(i); };
   if (!CV || !$('hv-d')) return;
-  var LAST = 840000, NEXT = 1050000, LAST_TS = Date.UTC(2024, 3, 20, 0, 9, 27), target = 0, est = false;
+  var LAST = 840000, NEXT = 1050000, LAST_TS = Date.UTC(2024, 3, 20, 0, 9, 27), target = 0, est = false, shownH = -1;
   function supply(h) { var s = 0, r = 50, b = h; while (b > 0) { var n = Math.min(b, 210000); s += n * r; b -= n; r /= 2; } return s; }
   function z(n) { return n < 10 ? '0' + n : '' + n; }
   function show(h, estimated) {
-    est = estimated;
     var left = Math.max(0, NEXT - h);
-    target = Date.now() + left * 600000;
+    /* Only move the target when the height changes; otherwise each 60s refresh would push it forward and the clock would snap back. */
+    if (h !== shownH || estimated !== est || !target) { target = Date.now() + left * 600000; shownH = h; }
+    est = estimated;
     $('hv-h').textContent = h.toLocaleString('en-US') + (estimated ? ' (est.)' : '');
     $('hv-left').textContent = left.toLocaleString('en-US');
     var pc = Math.min(100, Math.max(0, (h - LAST) / (NEXT - LAST) * 100));
