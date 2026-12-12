@@ -176,7 +176,7 @@ table,.num,[data-price],.price{font-variant-numeric:tabular-nums}
 .cv-nd .cv-nd-b .cv-nd-n{font-size:12px}
 
 /* v95: stories without a picture show the full Cryptvance logo mark */
-.cv-news-ph{background:var(--bg) url(/assets/logo-mark.png) center/52px no-repeat}
+.cv-news-ph{background:var(--bg) url(/assets/logo-mark-156.png) center/52px no-repeat}
 @media (max-width:560px){.cv-news-ph{background-size:40px}}
 
 /* v96: UI polish */

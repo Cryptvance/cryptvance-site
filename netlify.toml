@@ -5,8 +5,10 @@
 
 [[edge_functions]]
   function = "news-card"
+  cache = "manual"
   path = "/news/*"
 
 [[edge_functions]]
   function = "rss-proxy"
+  cache = "manual"
   path = "/api/rss"

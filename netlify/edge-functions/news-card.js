@@ -63,6 +63,7 @@ export default async (request, context) => {
   html = html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex,follow">');
   const h = new Headers(res.headers);
   h.set('content-type', 'text/html; charset=utf-8'); h.delete('content-length');
-  h.set('cache-control', 'public, max-age=0, s-maxage=600');
+  // cache:"manual" in netlify.toml lets Netlify's edge reuse this; a story we could not find is kept only briefly
+  h.set('cache-control', story && story.title ? 'public, max-age=0, s-maxage=600' : 'public, max-age=0, s-maxage=60');
   return new Response(html, { status: 200, headers: h });
 };
