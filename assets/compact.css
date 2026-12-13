@@ -61,3 +61,63 @@ img,svg,video,canvas{max-width:100%}
 .tile::after,.tile .go{font-size:13px!important}
 .hh-chip{font-size:12.5px!important}
 @media (max-width:640px){.hn-h a{font-size:12px!important;padding:5px 11px!important}.hh-chip{font-size:12px!important}}
+
+/* Footer: same centered layout on every page (some bundles lacked these rules) */
+footer .ft-legal{max-width:1100px;margin:14px auto 0!important;text-align:center!important}
+footer .ft-in{text-align:center}
+
+/* ===== Glossary (v137): sticky A-Z bar + compact term rows =====
+   --g-top is the height of the sticky header; list-filters.js sets the exact value, the number is a fallback. */
+.alpha{position:sticky;top:var(--g-top,63px);z-index:60;display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 4px;padding:8px 2px;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.alpha::-webkit-scrollbar{display:none}
+.alpha a{flex:0 0 auto;display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 6px;scroll-snap-align:center;border-color:var(--line-strong,var(--line))}
+.alpha a[hidden]{display:none}
+.alpha a[aria-current="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (pointer:coarse){.alpha a{min-width:44px;min-height:44px}}
+@media (min-width:1000px){.alpha{-webkit-mask-image:none;mask-image:none;flex-wrap:wrap;overflow:visible}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.gl-group{margin:14px 0 0;scroll-margin-top:68px} /* html already has scroll-padding-top for the header; this clears the A-Z bar */
+.gl-l{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.gl-l::after{content:"";flex:1;height:1px;background:var(--line)}
+#g-list .grid.tiles{gap:8px}
+#g-list .tile{padding:10px 40px 10px 16px;gap:2px;border-radius:12px;min-height:56px;justify-content:center}
+#g-list .tile b{font-size:15px!important;line-height:1.25;letter-spacing:0;text-transform:none;color:var(--text)}
+#g-list .tile p{font-size:13px!important;line-height:1.4;color:var(--muted)}
+#g-list .tile.clamp p{-webkit-line-clamp:2}
+#g-list .tile::after{display:block;content:"\203A";position:absolute;left:auto;right:14px;top:50%;bottom:auto;transform:translateY(-50%);
+  font:400 24px/1 Inter,system-ui,sans-serif!important;color:var(--accent);opacity:.8}
+#g-list .tile:hover::after{transform:translate(3px,-50%)}
+@media (min-width:700px){#g-list .tile.clamp p{-webkit-line-clamp:3}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#g-list .tile:hover::after{transform:translateY(-50%)}}
+
+/* ===== Accessibility (v137) =====
+   1. Borders that identify form controls reach 3:1 (WCAG 1.4.11); the soft --line stays for cards and dividers.
+   2. Touch targets are at least 44x44 CSS px on touch screens and narrow windows (WCAG 2.5.5 / 2.5.8).
+   3. Placeholders keep full contrast. */
+:root{--line-strong:#7c8aa3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line-strong:#5a6a94}}
+:root[data-theme="dark"]{--line-strong:#5a6a94}
+:root[data-contrast="more"]{--line-strong:var(--line)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=button]),select,textarea,.chip{border-color:var(--line-strong)}
+.chip[aria-pressed="true"]{border-color:var(--accent)}
+::placeholder{color:var(--muted);opacity:1}
+
+@media (pointer:coarse),(max-width:760px){
+  .menu-btn{height:44px;min-width:44px;margin-block:-3px}
+  .menu-btn:not(:has(.ml:not([hidden]))){width:44px}
+  .cvb{padding-block:5px;margin-block:-5px}
+  .chip{min-height:44px}
+  button[data-d],button[data-k]{min-height:44px;min-width:44px}
+  .hn-h a{min-height:44px!important;display:inline-flex;align-items:center}
+  .hh-chip{min-height:44px;box-sizing:border-box}
+  summary{min-height:44px;box-sizing:border-box;padding-block:13px}
+}
+
+/* Error card inside a ".res" list: the list rule `.res div{display:flex}` was turning the card into a squeezed row. */
+.res .cv-fail{display:grid;grid-template-columns:1fr;gap:6px 14px;padding:16px 18px;border-bottom:1px dashed var(--line)}
+.res .cv-fail-tx{display:block;padding:0;border:0;gap:0}
+.res .cv-fail-tx b{text-align:left}
