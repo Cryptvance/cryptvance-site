@@ -84,10 +84,11 @@
     if (!cur) return;
     title.textContent = cur.name + ' price, ' + (days === 1 ? '24 hours' : days === 365 ? '1 year' : days + ' days');
     box.classList.add('busy');
+    if (!box.firstChild || box.querySelector('.cv-fail')) CV.skel(box, 'chart', { label: 'Loading chart\u2026' });
     CV.history(cur, days).then(function (r) {
       box.classList.remove('busy'); CV.chart(box, r.data, days);
       note.textContent = r.stale ? 'Showing saved data from ' + CV.ago(r.t) + '. Live sources are not answering right now.' : 'Hover or touch the chart to read a price. Tap a coin in the table to chart it.';
-    }).catch(function () { box.classList.remove('busy'); box.textContent = ''; box.appendChild(CV.el('p', 'muted', 'Chart data is unavailable for this coin right now. Try again in a minute.')); });
+    }).catch(function () { box.classList.remove('busy'); CV.fail(box, { what: 'the price chart', retry: function () { CV.skel(box, 'chart', { label: 'Loading chart\u2026' }); load(); } }); });
   }
   tabs.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-d]'); if (!b) return;
@@ -117,9 +118,51 @@
   CV.sparks().then(function (r) { indexSparks(r.data); if (all.length) paint(); }).catch(function () {});
   var pk = CV.peek && CV.peek('allcoins'), painted = false;
   if (pk && pk.data && pk.data.length) { set(pk, true); load(); painted = true; }
-  CV.allcoins().then(function (r) {
-    set(r, !painted); if (!painted) load();
-    if (r.stale) note.textContent = 'Showing saved prices from ' + CV.ago(r.t) + '.';
-  }).catch(function () { tb.textContent = ''; var tr = CV.el('tr'), td = CV.el('td', 'muted', 'Live prices are unavailable right now.'); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); });
-  setInterval(function () { if (!document.hidden) CV.allcoins().then(function (r) { if (!r.stale) set(r, false); }).catch(function () {}); }, 300000);
+  function loadAll() {
+    CV.allcoins().then(function (r) {
+      set(r, !painted); if (!painted) load(); painted = true;
+      if (r.stale) note.textContent = 'Showing saved prices from ' + CV.ago(r.t) + '.';
+    }).catch(function () {
+      var again = function () { CV.skel(tb, 'rows', { cols: 6, n: 8 }); if (!cur) CV.skel(box, 'chart', { label: 'Loading chart\u2026' }); loadAll(); };
+      CV.fail(tb, { row: true, cols: 6, what: 'live prices', retry: again });
+      if (!cur) CV.fail(box, { what: 'the price chart', retry: again });   /* the chart waits for the coin list, so it needs a way back too */
+    });
+  }
+  if (!box.firstChild) CV.skel(box, 'chart', { label: 'Loading chart\u2026' });
+  loadAll();
+  /* back online: refresh the table and the chart without waiting for the next timer */
+  addEventListener('online', function () { if (document.hidden || !all.length) return; CV.allcoins().then(function (r) { if (!r.stale) { set(r, false); load(); } }).catch(function () {}); });
+  /* refresh every minute, with a visible countdown and a signal when new prices arrive */
+  var EVERY = 60, ticks = 0, due = Date.now() + EVERY * 1000, going = false, hold = 0;
+  var live = document.getElementById('cv-live'), txt = document.getElementById('cv-next'), say = document.getElementById('cv-say');
+  function signal(ok) {
+    hold = Date.now() + 3000;
+    txt.textContent = ok ? '\u2713 Prices updated' : 'Couldn\u2019t refresh. Showing earlier prices';
+    say.textContent = txt.textContent;
+    live.className = 'cv-live ' + (ok ? 'ok' : 'bad');
+  }
+  function refresh() {
+    going = true; txt.textContent = 'Updating\u2026'; say.textContent = '';
+    var full = ++ticks % 5 === 0 || !all.length;   /* full list every 5th minute */
+    (full ? CV.allcoins() : CV.top()).then(function (r) {
+      if (!r.stale) {
+        if (full) set(r, false); else merge(r.data);
+        note.textContent = 'Tap a coin in the table to chart it.'; if (window.dm) window.dm();
+      }
+      signal(!r.stale);
+    }).catch(function () { signal(false); }).then(function () { going = false; due = Date.now() + EVERY * 1000; });
+  }
+  function merge(list) {
+    var by = {};
+    function k(c) { return (c.symbol + '|' + c.name).toLowerCase(); }
+    list.forEach(function (c) { if (c.price > 0) by[k(c)] = c; });
+    all.forEach(function (c) { var n = by[k(c)]; if (n) { c.price = n.price; c.mcap = n.mcap; c.c24 = n.c24; } });
+    paint();
+  }
+  setInterval(function () {
+    if (document.hidden || going || Date.now() < hold) return;
+    var left = Math.ceil((due - Date.now()) / 1000);
+    if (left <= 0) return refresh();
+    live.className = 'cv-live'; txt.textContent = 'Next price update in ' + left + 's';
+  }, 500);
 })();

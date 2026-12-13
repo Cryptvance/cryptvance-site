@@ -1,0 +1,63 @@
+/* Compact type scale v2 — loaded last on every page so it wins over the bundles.
+   Target: dense, news-app feel (body ~14px, headings 16-22px) on phone; slightly larger on desktop. */
+
+/* Page titles */
+main h1:not(.sr-only),.hero h1,.hero.slim h1{font-size:28px!important;line-height:1.15!important}
+.hero p,.hero.slim p{font-size:15px!important;line-height:1.5}
+.u-h1b{font-size:26px!important}
+.u-lead,.lead2,p.lead{font-size:15px!important}
+
+/* Home hero */
+.hh-tag{font-size:clamp(26px,4.6vw,44px)!important}
+.hh-sub{font-size:clamp(13px,1.8vw,15.5px)!important}
+
+/* Headings */
+main h2:not(.sp-h):not(.gl-l){font-size:21px!important;line-height:1.25}
+.gl-l,.sp-h{font-size:17px!important}
+.sp-box h2{font-size:15px!important}
+main h3,.tile h3{font-size:15px!important}
+.flip-t,.flip h3{font-size:17px!important}
+
+/* Reading text and cards */
+.art p,.art li,.art a.lnk,.art .cv-gt,.art ul li,.art ol li,.verdict li,.verdict li .cv-gt,.steps li{font-size:15px!important}
+.vshort{font-size:15.5px!important;line-height:1.5}
+.sp-tile b{font-size:14px!important}
+.tile p,.flip p,.flip-link,.flip-hint{font-size:13px!important}
+.flip-link{font-size:13.5px!important}
+
+/* Halving counter */
+.hv-rc b{font-size:22px!important}
+.fd-h span,.fd-fl span{font-size:24px!important}
+
+/* Long words and tiles must never push the page sideways */
+main h1,main h2,main h3,main p,main li{overflow-wrap:break-word;hyphens:manual}
+img,svg,video,canvas{max-width:100%}
+
+@media (max-width:640px){
+  main h1:not(.sr-only),.hero h1,.hero.slim h1{font-size:20px!important}
+  .hero p,.hero.slim p{font-size:13.5px!important}
+  .u-h1b{font-size:20px!important}
+  .u-lead,.lead2,p.lead{font-size:14px!important}
+  .hh-tag{font-size:clamp(24px,7vw,28px)!important}
+  .hh-sub{font-size:13px!important}
+  main h2:not(.sp-h):not(.gl-l){font-size:16px!important}
+  .gl-l,.sp-h{font-size:15px!important}
+  .sp-box h2{font-size:14px!important}
+  main h3,.tile h3{font-size:14px!important}
+  .flip-t,.flip h3{font-size:15px!important}
+  .art p,.art li,.art a.lnk,.art .cv-gt,.art ul li,.art ol li,.verdict li,.verdict li .cv-gt,.steps li{font-size:14px!important}
+  .vshort{font-size:14.5px!important}
+  .sp-tile b{font-size:13.5px!important}
+  .tile p,.flip p{font-size:12.5px!important}
+  .flip-link{font-size:12.5px!important}
+  .flip-hint{font-size:12px!important}
+  .hv-rc b{font-size:18px!important}
+  .fd-h span,.fd-fl span{font-size:20px!important}
+}
+
+/* Pills, tile labels and "Read" links */
+.hn-h a{font-size:12.5px!important;padding:6px 13px!important;min-height:0!important}
+.tile b{font-size:11px!important}
+.tile::after,.tile .go{font-size:13px!important}
+.hh-chip{font-size:12.5px!important}
+@media (max-width:640px){.hn-h a{font-size:12px!important;padding:5px 11px!important}.hh-chip{font-size:12px!important}}

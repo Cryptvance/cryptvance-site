@@ -76,7 +76,7 @@
       l.forEach(function (c, i) { c.rank = i + 1; });
       return l;
     }
-    return CV.get('allcoins', 300000, [
+    return CV.get('allcoins', 55000, [
       function () {
         return jfetch('https://api.coinpaprika.com/v1/tickers?quotes=USD', 'json', 25000).then(function (l) {
           return clean(l.map(function (c) {
@@ -91,6 +91,22 @@
           return clean(a[0].concat(a[1]).map(function (c) {
             return { id: c.id, symbol: c.symbol, name: c.name, image: c.image, price: c.current_price, mcap: c.market_cap, c24: c.price_change_percentage_24h_in_currency };
           }));
+        });
+      }
+    ]);
+  };
+
+  /* ---- Top 100 only: the light request used for the every-minute update ---- */
+  CV.top = function () {
+    return CV.get('top100', 55000, [
+      function () {
+        return jfetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100', 'json', 15000).then(function (l) {
+          return l.map(function (c) { var q = c.quotes && c.quotes.USD || {}; return { symbol: c.symbol, name: c.name, price: q.price, mcap: q.market_cap, c24: q.percent_change_24h }; });
+        });
+      },
+      function () {
+        return jfetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1', 'json', 15000).then(function (l) {
+          return l.map(function (c) { return { symbol: c.symbol, name: c.name, price: c.current_price, mcap: c.market_cap, c24: c.price_change_percentage_24h }; });
         });
       }
     ]);

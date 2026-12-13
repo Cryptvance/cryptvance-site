@@ -1,0 +1,217 @@
+/* Site-wide touches: mobile bottom tab bar, scroll-reveal for tiles, tile hover and press feel.
+   Loaded after the main bundle on every page. Theme variables come from the bundle. */
+
+/* ---------- Bottom tab bar (injected by nav.js; phones only) ---------- */
+.tabbar{display:none}
+@media (max-width:719px){
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;padding:0 4px env(safe-area-inset-bottom,0px);background:var(--surface,#121a33);border-top:1px solid var(--line,#1f2a4d)}
+  @supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)){
+    .tabbar{background:color-mix(in srgb,var(--surface,#121a33) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  }
+  .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:7px 2px 6px;color:var(--muted,#9aa7c0);font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .15s,transform .15s}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a[aria-current="page"]{color:var(--accent,#2de2c4)}
+  /* sliding indicator: .tb-ind is one column wide and slides between columns */
+  .tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .tb-ind{position:absolute;top:0;left:4px;width:calc((100% - 8px)/5);height:3px;pointer-events:none;transition:transform .38s cubic-bezier(.3,.9,.3,1),opacity .2s}
+  .tb-ind::before{content:"";position:absolute;left:50%;top:0;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--accent,#2de2c4),var(--gold,#e0bf7a));box-shadow:0 2px 10px color-mix(in srgb,var(--accent,#2de2c4) 55%,transparent)}
+  .tb-ind.tb-noanim{transition:none}
+  .tb-ind.tb-off{opacity:0}
+  .tb-i0{transform:translateX(0)}.tb-i1{transform:translateX(100%)}.tb-i2{transform:translateX(200%)}.tb-i3{transform:translateX(300%)}.tb-i4{transform:translateX(400%)}
+  /* hide while reading down the page */
+  html.tb-hidden .tabbar{transform:translateY(calc(100% + 2px))}
+  html.has-tabbar .cv-top{transition:bottom .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  html.tb-hidden.has-tabbar .cv-top{bottom:max(16px,env(safe-area-inset-bottom,0px))}
+  .tabbar a:active{transform:scale(.92)}
+  .tabbar a:focus-visible{outline:2px solid var(--accent,#2de2c4);outline-offset:-4px;border-radius:12px}
+  /* leave room so the bar never covers the footer or the back-to-top button */
+  html.has-tabbar footer{padding-bottom:calc(20px + 56px + env(safe-area-inset-bottom,0px))}
+  html.has-tabbar .cv-top{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.tabbar{display:none!important}}
+@media (prefers-reduced-motion:reduce){.tabbar,.tb-ind,.tabbar a,html.has-tabbar .cv-top{transition:none!important}.tabbar a:active{transform:none}}
+
+/* ---------- Tile hover and press feel ---------- */
+/* Each tile gets an accent colour that follows its verdict, like its left bar does. */
+.tile{--tc:var(--accent,#2de2c4);background-image:linear-gradient(var(--tc),var(--tc));background-repeat:no-repeat;background-position:50% 0;background-size:0 3px;
+  transition:border-color .2s ease,box-shadow .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),background-color .2s ease,background-size .35s cubic-bezier(.2,.8,.2,1)}
+.tile.fact[data-v="myth"],.tile.fact[data-v="scam"]{--tc:var(--neg,#ff7a8a)}
+.tile.fact[data-v="misleading"]{--tc:var(--gold,#e0bf7a)}
+.tile:focus-visible,.tile:active{background-size:100% 3px}
+.tile:active{transform:scale(.97);box-shadow:none}
+@media (hover:hover){
+  .tile:hover{background-size:100% 3px;transform:translateY(-4px);box-shadow:0 16px 36px -10px rgba(0,0,0,.4)}
+  .tile:hover:active{transform:translateY(-1px) scale(.97)}
+}
+/* Myth flip cards on the home page */
+.flip-face{background-image:linear-gradient(var(--neg,#ff7a8a),var(--neg,#ff7a8a));background-repeat:no-repeat;background-position:50% 0;background-size:0 3px;transition:border-color .2s,background-size .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s}
+.flip-back{background-image:linear-gradient(var(--accent,#2de2c4),var(--accent,#2de2c4))}
+.flip:hover .flip-face,.flip-cb:focus-visible ~ .flip-in .flip-face{background-size:100% 3px}
+.flip{transition:scale .2s cubic-bezier(.2,.8,.2,1)}
+.flip:active{scale:.97}
+@media (prefers-reduced-motion:reduce){.tile,.flip,.flip-face{transition:none}.tile:hover,.tile:active,.tile:hover:active{transform:none}.flip:active{scale:1}}
+
+/* ---------- Scroll-reveal: fade and slide up, staggered, scroll-driven (no JS) ---------- */
+/* Uses the separate `translate` property so it never fights the hover/press `transform` above.
+   Browsers without scroll timelines, and people who prefer reduced motion, simply see the tiles as normal. */
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    @keyframes cv-rise{from{opacity:0;translate:0 32px}to{opacity:1;translate:0 0}}
+    .grid > .tile,.grid > .flip{animation:cv-rise linear both;animation-timeline:view();animation-range:entry 0% entry 42%}
+    /* stagger across a row: later columns start a little further into the entry */
+    .grid > :nth-child(3n+2){animation-range:entry 8% entry 50%}
+    .grid > :nth-child(3n+3){animation-range:entry 16% entry 58%}
+  }
+}
+
+/* ======================================================================
+   v114: accessibility and polish
+   1. light theme teal and gold, nudged to pass 4.5:1 on every light surface
+   2. high contrast mode (html[data-contrast="more"], set by theme.js)
+   3. loading skeletons and friendly "couldn't load" cards
+   4. install prompt and offline badge
+   ====================================================================== */
+
+/* ---------- 1. light theme: teal and gold text now pass AA on white, page grey, footer grey and chips ---------- */
+:root[data-theme="light"],:root:not([data-theme]){
+  --accent:#097362;--chrome-link:#097362;--gold:#7e611c;--chrome-accent:#7e611c;
+  --flash-up:rgba(9,115,98,.10);--flash-dn:rgba(192,38,47,.10);
+}
+
+/* ---------- 2. high contrast mode ---------- */
+:root[data-contrast="more"][data-theme="light"]{
+  color-scheme:light;
+  --bg:#fff;--surface:#fff;--text:#000;--muted:#1f2933;--accent:#00574a;--gold:#5e4300;--line:#2b3445;
+  --on-gold:#fff;--on-accent:#fff;
+  --nav-bg:#fff;--nav-line:#000;--nav-shadow:none;
+  --chrome-fg:#000;--chrome-muted:#1f2933;--chrome-line:#2b3445;--chrome-hover:#e6e6e6;--chrome-accent:#5e4300;--chrome-link:#00574a;
+  --hero-bg:#fff;--hero-fg:#000;--hero-muted:#1f2933;--hero-title:#000;--hero-line:#2b3445;
+  --ghost-line:#2b3445;--trust:#000;--foot-bg:#fff;--foot-legal:#1f2933;
+  --tip-bg:#fff;--tip-fg:#000;--tip-line:#000;
+  --neg:#9b0f1c;--row-hover:rgba(0,0,0,.08);--glow:transparent;--shadow-h:none;--shadow-menu:0 0 0 2px #000;
+  --pulse:rgba(0,87,74,.7);--pulse0:rgba(0,87,74,0);--flash-up:rgba(0,87,74,.16);--flash-dn:rgba(155,15,28,.14);--warn:#5e3b00;
+}
+:root[data-contrast="more"][data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000;--surface:#000;--text:#fff;--muted:#e3eafa;--accent:#5dfbe0;--gold:#ffdf9e;--line:#9fb0d6;
+  --on-gold:#000;--on-accent:#000;
+  --nav-bg:#000;--nav-line:#fff;--nav-shadow:none;
+  --chrome-fg:#fff;--chrome-muted:#e3eafa;--chrome-line:#9fb0d6;--chrome-hover:#1a1a1a;--chrome-accent:#ffdf9e;--chrome-link:#5dfbe0;
+  --hero-bg:#000;--hero-fg:#fff;--hero-muted:#e3eafa;--hero-title:#fff;--hero-line:#9fb0d6;
+  --ghost-line:#9fb0d6;--trust:#fff;--foot-bg:#000;--foot-legal:#e3eafa;
+  --tip-bg:#000;--tip-fg:#fff;--tip-line:#fff;
+  --neg:#ffa3ae;--row-hover:rgba(255,255,255,.14);--glow:transparent;--shadow-h:none;--shadow-menu:0 0 0 2px #fff;
+  --pulse:rgba(93,251,224,.8);--pulse0:rgba(93,251,224,0);--flash-up:rgba(93,251,224,.3);--flash-dn:rgba(255,163,174,.3);--warn:#ffe27a;
+}
+/* flat, solid surfaces: no gradients, glass, glow or shadows that blur an edge */
+:root[data-contrast="more"] *{text-shadow:none!important}
+:root[data-contrast="more"] .hero,:root[data-contrast="more"] .hh-card,:root[data-contrast="more"] .home-hero,:root[data-contrast="more"] .nav,:root[data-contrast="more"] footer{background-image:none!important}
+:root[data-contrast="more"] .nav,:root[data-contrast="more"] .tabbar,:root[data-contrast="more"] .menu{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}
+:root[data-contrast="more"] .nav{border-bottom:2px solid var(--text)}
+:root[data-contrast="more"] .tabbar{border-top:2px solid var(--text)}
+/* gradient headline text has no guaranteed contrast: make it one solid colour */
+:root[data-contrast="more"] .hh-tag span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--accent);-webkit-text-fill-color:var(--accent)}
+/* links read as links without relying on colour */
+:root[data-contrast="more"] main :is(p,li,td,dd,small) a:not(.btn):not(.tile),:root[data-contrast="more"] footer a{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:2px}
+/* every control and field gets a real edge */
+:root[data-contrast="more"] :is(input,select,textarea,.search){border:2px solid var(--text)!important;background:var(--surface)!important;color:var(--text)!important}
+:root[data-contrast="more"] ::placeholder{color:var(--muted);opacity:1}
+:root[data-contrast="more"] :is(.btn,.cv-ranges button,.cv-retry,.cv-in-no){border:2px solid var(--text)}
+:root[data-contrast="more"] :is(.tile,.box,.card,.hh-card,.cv-wrap,.cv-sk){border:2px solid var(--line)}
+:root[data-contrast="more"] .cv-tbl th,:root[data-contrast="more"] .cv-tbl td{border-bottom:1px solid var(--line)}
+:root[data-contrast="more"] [aria-pressed="true"],:root[data-contrast="more"] [aria-current="page"]{outline:2px solid var(--text);outline-offset:-2px}
+/* a focus ring that shows on any background: dark line outside, light line inside */
+:root[data-contrast="more"] :focus-visible{outline:3px solid var(--text)!important;outline-offset:3px!important;box-shadow:0 0 0 6px var(--bg)!important;border-radius:4px}
+/* the toggle itself */
+.cv-contrast{display:inline-flex;align-items:center;justify-content:center}
+.cv-contrast[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- 3. skeletons and "couldn't load" cards ---------- */
+@keyframes cv-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+.cv-skl{display:grid;gap:12px;padding:6px 0}
+.cv-skl .sk-l,.cv-skl .sk-b{display:block;border-radius:8px;background:var(--line)}
+.cv-skl .sk-l{height:12px}.cv-skl .sk-big{height:30px;width:55%}
+.cv-skl .sk-w90{width:90%}.cv-skl .sk-w70{width:70%}.cv-skl .sk-w40{width:40%}
+.cv-skl .sk-b{height:70px;border-radius:12px}.cv-skl .sk-chart{height:240px}
+@media (prefers-reduced-motion:no-preference){
+  .cv-skl .sk-l,.cv-skl .sk-b{background:linear-gradient(90deg,var(--line) 0%,color-mix(in srgb,var(--line) 55%,var(--surface)) 50%,var(--line) 100%);background-size:220% 100%;animation:cv-shimmer 1.3s ease-in-out infinite}
+}
+:root[data-contrast="more"] .cv-skl .sk-l,:root[data-contrast="more"] .cv-skl .sk-b{background:color-mix(in srgb,var(--text) 16%,var(--bg));animation:none;border:1px solid var(--line)}
+
+.cv-fail{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px 18px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);color:var(--text)}
+.cv-fail-ic{grid-row:1 / span 2;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--warn)}
+.cv-fail-tx b{display:block;font-weight:800;line-height:1.3}
+.cv-fail-tx p{margin:2px 0 0;color:var(--muted);font-size:.92em;line-height:1.5}
+.cv-retry{grid-column:2;justify-self:start;margin-top:8px;min-height:44px;padding:0 20px;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--on-accent);font:800 .95rem/1 Inter,system-ui,sans-serif;cursor:pointer}
+.cv-retry:hover{filter:brightness(1.06)}
+.cv-retry:disabled{opacity:.75;cursor:progress}
+.cv-retry-link{display:inline;margin:0;padding:6px 2px;border:0;background:none;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+.cv-retry-link:disabled{opacity:.7;cursor:progress}
+.cv-tbl td>.cv-fail{margin:10px 0}
+@media (max-width:480px){.cv-fail{grid-template-columns:1fr;text-align:left}.cv-fail-ic{grid-row:auto}.cv-retry{grid-column:1;width:100%;justify-self:stretch}}
+
+/* ---------- 4. install prompt and offline badge ---------- */
+.cv-install{position:fixed;z-index:55;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-menu);transform:translateY(calc(100% + 28px));opacity:0;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
+.cv-install.on{transform:none;opacity:1}
+.cv-install img{grid-row:1 / span 2;width:48px;height:48px;border-radius:12px;background:var(--bg)}
+.cv-install b{font-weight:800;font-size:1rem;line-height:1.3}
+.cv-install p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.cv-in-act{grid-column:1 / -1;display:flex;gap:10px;margin-top:12px}
+.cv-in-act button{flex:1;min-height:44px;padding:0 16px;border-radius:12px;font:800 .95rem/1 Inter,system-ui,sans-serif;cursor:pointer}
+.cv-in-yes{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+.cv-in-no{border:1px solid var(--line);background:transparent;color:var(--text)}
+@media (min-width:720px){.cv-install{left:auto;right:20px;bottom:20px;width:380px}.cv-in-act button{flex:none}}
+@media (max-width:719.98px){.has-tabbar .cv-install{bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
+.cv-has-install .cv-top{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cv-install{transition:none}}
+
+.cv-offline{display:inline-flex;align-items:center;gap:9px;margin:12px 0 0;padding:7px 14px;border:1px solid var(--warn);border-radius:999px;background:color-mix(in srgb,var(--warn) 12%,var(--surface));color:var(--text);font:700 .86rem/1.25 Inter,system-ui,sans-serif}
+.cv-offline[hidden]{display:none}
+.cv-offline::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.cv-offline.ok{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.cv-offline.ok::before{background:var(--accent)}
+
+/* Windows forced colours: keep edges and shapes visible */
+@media (forced-colors:active){
+  .cv-fail,.cv-install,.cv-offline,.cv-retry,.cv-in-act button{border:2px solid CanvasText}
+  .cv-offline::before{background:CanvasText}
+  .cv-skl .sk-l,.cv-skl .sk-b{background:GrayText}
+}
+
+/* v114: the "Scam" verdict badge was white on light pink in dark mode (2.5:1). Dark text on the pink passes. */
+:root[data-theme="dark"] .vb.v-scam,:root[data-theme="dark"] .v-scam{color:#0b1020}
+:root[data-contrast="more"][data-theme="dark"] .vb.v-scam,:root[data-contrast="more"][data-theme="dark"] .v-scam{color:#000}
+
+/* v114 layout fixes for the new cards */
+.cv-box>.cv-fail,.cv-box .cv-skl{border:0;background:transparent}
+.cv-tbl td>.cv-fail{position:sticky;left:12px;width:min(520px,calc(100vw - 72px));box-sizing:border-box;margin:10px auto}
+.cv-offline-row .cv-offline{margin-top:14px}
+
+
+/* ================= v133 ================= */
+/* Save button: sits in its own row that gets the same width and alignment as the title block */
+.hero.slim>.save-row{margin-top:16px}
+.hero.slim>.save-row .save-btn{margin-top:0}
+
+/* Inner page headers: the homepage's soft glow and gradient, behind the same left-aligned title */
+.hero.slim{position:relative;border-bottom:0;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(620px 240px at 88% -30%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),
+    radial-gradient(480px 200px at 4% 130%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--accent) 5%,var(--bg)),var(--bg))}
+.hero.slim::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 70%,transparent) 22%,color-mix(in srgb,var(--accent) 65%,transparent) 62%,transparent)}
+.hero.slim h1{text-shadow:0 0 28px color-mix(in srgb,var(--accent) 18%,transparent)}
+:root[data-contrast="more"] .hero.slim{border-bottom:1px solid var(--line)}
+:root[data-contrast="more"] .hero.slim::after,:root[data-contrast="more"] .hero.slim h1{background-image:none;text-shadow:none}
+
+/* Footer: gold hairline on top, bigger tap targets */
+footer.ft{position:relative;border-top:0}
+footer.ft::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--gold) 25%,color-mix(in srgb,var(--accent) 80%,var(--gold)) 75%,transparent);opacity:1}
+footer.ft .ft-legal a{display:inline-block;min-height:44px;padding:12px 11px;line-height:20px;border-radius:10px;transition:background .15s}
+footer.ft .ft-legal a:hover,footer.ft .ft-legal a:focus-visible{background:rgba(127,127,127,.14)}
+footer.ft .ft-legal{line-height:1.2}
+footer.ft .ft-social a,footer.ft .ft-social .theme{width:44px;height:44px}
+@media (max-width:719px){footer.ft .ft-legal a{padding:12px 8px}}

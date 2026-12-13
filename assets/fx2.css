@@ -1,0 +1,42 @@
+/* Cryptvance fx2 (v129). Loaded on every page after fx.css.
+   Menu additions, micro-interactions, share-card button, explainer danger variant.
+   No inline styles are used anywhere (the site CSP blocks them). */
+
+/* ---------- 8. Menu additions ---------- */
+.mx-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:8px 12px 2px;padding:14px 0 12px;border-top:1px solid color-mix(in srgb,var(--text,#fff) 14%,transparent)}
+.menu .mx-foot a{display:inline-block;padding:6px 4px;border-radius:8px;background:none;font:600 13.5px Inter,system-ui,sans-serif;color:var(--muted,#9aa7c0)}
+.menu .mx-foot a::before,.menu .mx-foot a::after{content:none!important}
+.menu .mx-foot a:hover,.menu .mx-foot a:focus-visible{color:var(--accent);background:none}
+.mx-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:var(--gold,#e0bf7a);color:#0b1020;font:800 12px/1 Inter,system-ui,sans-serif;vertical-align:2px}
+
+/* ---------- 9. Micro-interactions ---------- */
+.btn,.cq-btn,.cq-opts button,.menu-btn,.theme,.save-btn,.share-img-btn,.cv-top{-webkit-tap-highlight-color:transparent}
+.btn,.cq-btn,.cq-opts button,.share-img-btn{transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,border-color .2s,color .2s}
+.btn:active,.cq-btn:active,.cq-opts button:active,.share-img-btn:active{transform:scale(.96)}
+.btn:not(:disabled):hover{box-shadow:0 8px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
+.save-btn{position:relative;overflow:visible}
+.fx-burst{position:absolute;left:22px;top:50%;width:0;height:0;pointer-events:none}
+.fx-spark{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--gold,#e0bf7a);opacity:0}
+.fx-spark:nth-child(even){background:var(--accent)}
+.fx-confetti{position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none}
+@keyframes fx-pop{0%{transform:scale(1)}35%{transform:scale(1.14)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes fx-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(6px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(38px) scale(.2)}}
+@keyframes fx-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){
+  .save-btn.fx-pop{animation:fx-pop .6s cubic-bezier(.2,.8,.2,1)}
+  .fx-spark{animation:fx-spark .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .theme.fx-spin{animation:fx-spin .55s cubic-bezier(.3,.7,.2,1)}
+}
+
+/* ---------- 11. Share as image ---------- */
+.vshare{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
+.vshare .btn{min-height:44px}
+.vshare-msg{font-size:14px;color:var(--muted)}
+
+/* ---------- 10. Explainer danger variant: the last step turns red ---------- */
+@keyframes txf-bad{
+  0%,20%{border-color:var(--neg);background-color:color-mix(in srgb,var(--neg) 14%,var(--bg));box-shadow:0 0 0 4px color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+  25%,100%{border-color:var(--line);background-color:var(--bg);box-shadow:0 0 0 0 transparent;color:var(--muted)}}
+@media (prefers-reduced-motion:no-preference){
+  .txf-go.txf-bad .txf-n4{animation-name:txf-bad}
+}

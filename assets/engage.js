@@ -38,7 +38,7 @@
         if (!write(a)) { btn.textContent = 'Saving is blocked in this browser'; return; }
         paint();
       };
-      paint(); hero.appendChild(btn);
+      paint(); var row = el('div', 'save-row'); row.appendChild(btn); hero.appendChild(row);
     }
   }
 

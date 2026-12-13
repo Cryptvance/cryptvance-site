@@ -131,7 +131,7 @@
       if (st) st.textContent = r.stale ? 'Showing saved headlines from ' + CV.ago(r.t) + '. Live feeds are not answering.' : '';
     }).catch(function () {
       failed = true; nFeed = true; if (nOwn) showShared(true);
-      if (!own || !(own.posts || []).length) { box.textContent = ''; box.appendChild(CV.el('p', 'muted', 'News is unavailable right now. Try again in a minute.')); }
+      if (!own || !(own.posts || []).length) { CV.fail(box, { what: 'the latest headlines', retry: function () { CV.skel(box, 'news'); go(); } }); }
     });
     loadSums().then(function (m) { sums = m; if (feed || own) compose(); });
     content().then(function (c) { own = c; nOwn = true; if (feed || !failed) compose(); if (nFeed) showShared(true); });

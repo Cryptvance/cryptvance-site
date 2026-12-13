@@ -1,0 +1,95 @@
+/* Cryptvance fx (v127). Loaded on every page, after the main styles.
+   Hero network canvas, glass cards, richer reveals, halving pulse, page transitions, transaction explainer.
+   No inline styles are used anywhere (the site CSP blocks them). */
+
+/* ---------- 1. Hero network canvas (homepage only; not gated on reduced motion by request) ---------- */
+main.fx-home{position:relative}
+main.fx-home > *:not(.fx-hero-bg):not(.sr-only){position:relative;z-index:1}
+.fx-hero-bg{position:absolute;top:0;left:0;width:100%;height:clamp(560px,86vh,780px);z-index:0;pointer-events:none;display:block;
+  -webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+
+/* hero entrance (backwards fill so hover/tilt transforms are never held) */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes fx-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .home-hero .hh-chip{animation:fx-up .7s cubic-bezier(.2,.7,.2,1) backwards}
+  .home-hero .hh-tag{animation:fx-up .8s cubic-bezier(.2,.7,.2,1) .08s backwards}
+  .home-hero .hh-sub{animation:fx-up .8s cubic-bezier(.2,.7,.2,1) .18s backwards}
+  .home-search{animation:fx-up .8s cubic-bezier(.2,.7,.2,1) .28s backwards}
+  .hh-strip-wrap{animation:fx-up .8s cubic-bezier(.2,.7,.2,1) .38s backwards}
+}
+
+/* ---------- 2. Glass cards ---------- */
+.tile,.box{
+  border-color:color-mix(in srgb,var(--accent) 16%,var(--line));
+  background-image:linear-gradient(145deg,color-mix(in srgb,#fff 7%,transparent),transparent 46%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 12px 28px -20px rgba(0,0,0,.5)}
+.tile:hover{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),0 18px 36px -18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.hh-card,.hh-chip{
+  background-color:color-mix(in srgb,var(--surface) 66%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent)}
+.hero-search input{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fx-hot{background-image:
+  radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%),
+  linear-gradient(145deg,color-mix(in srgb,#fff 7%,transparent),transparent 46%)}
+
+/* ---------- 3. Reveals: staggered delay and a longer, softer ease for the existing scroll-reveal ---------- */
+.cv-rv{transform:translateY(22px)}
+.cv-rv.cv-in{transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--cv-d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--cv-d,0ms)}
+
+/* ---------- 4. Halving: breathing arc and a "new block" ping ---------- */
+@keyframes fx-breathe{0%,100%{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--accent) 35%,transparent))}50%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 85%,transparent))}}
+@keyframes fx-ping{from{opacity:.8;transform:scale(.82)}to{opacity:0;transform:scale(1.4)}}
+@keyframes fx-bump{0%{transform:scale(1)}30%{transform:scale(1.07)}100%{transform:scale(1)}}
+.hv-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .hv-arc{animation:fx-breathe 3.4s ease-in-out infinite}
+  .hv-ring.hv-mined::after{animation:fx-ping 1.5s ease-out 3}
+  .hv-ring.hv-mined{animation:fx-bump .9s ease-out 1}
+}
+
+/* ---------- 5. Page transitions: old page lifts and softens, new page rises in (header stays put) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes fx-vt-out{to{opacity:0;transform:translateY(-8px) scale(.995);filter:blur(3px)}}
+  @keyframes fx-vt-in{from{opacity:0;transform:translateY(16px)}}
+  ::view-transition-old(root){animation:fx-vt-out .2s cubic-bezier(.4,0,1,1) both}
+  ::view-transition-new(root){animation:fx-vt-in .4s cubic-bezier(.2,.7,.2,1) both}
+}
+
+/* ---------- 6. Transaction explainer (.txf) ---------- */
+.txf{margin:28px 0;padding:18px 16px 14px;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--line));border-radius:18px;background:var(--surface);
+  background-image:linear-gradient(145deg,color-mix(in srgb,#fff 6%,transparent),transparent 50%)}
+.txf-stage{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:24px}
+.txf-track{position:absolute;left:12.5%;right:12.5%;top:9px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.txf-pkt{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);opacity:0;z-index:2}
+.txf-n{position:relative;z-index:1;display:grid;justify-items:center;align-content:start;gap:3px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;color:var(--muted)}
+.txf-n svg{width:32px;height:32px;margin-bottom:4px}
+.txf-n b{font-size:13.5px;color:var(--text);font-weight:700}
+.txf-n small{font-size:12px;line-height:1.3}
+.txf-caps{margin-top:14px}
+.txf-c{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.txf-c b{color:var(--text)}
+.txf-fig{margin:10px 0 0;font-size:12.5px;color:var(--muted);opacity:.85}
+@media (max-width:560px){
+  .txf-stage{grid-template-columns:1fr;gap:12px;padding:0 0 0 22px}
+  .txf-n{grid-template-columns:44px 1fr;justify-items:start;text-align:left;align-items:center;column-gap:12px;padding:10px 12px}
+  .txf-n svg{grid-row:1 / span 2;margin:0}
+  .txf-track{left:6px;right:auto;top:30px;bottom:30px;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--line) 0 8px,transparent 8px 14px)}
+  .txf-pkt{left:50%;top:0;margin:-7px 0 0 -7px}
+}
+
+@keyframes txf-pkth{0%{left:0;opacity:0}3%{left:0;opacity:1}18%{left:0}28%{left:33.333%}43%{left:33.333%}53%{left:66.667%}68%{left:66.667%}78%{left:100%}96%{left:100%;opacity:1}100%{left:100%;opacity:0}}
+@keyframes txf-pktv{0%{top:0;opacity:0}3%{top:0;opacity:1}18%{top:0}28%{top:33.333%}43%{top:33.333%}53%{top:66.667%}68%{top:66.667%}78%{top:100%}96%{top:100%;opacity:1}100%{top:100%;opacity:0}}
+@keyframes txf-on{
+  0%,20%{border-color:var(--accent);background-color:color-mix(in srgb,var(--accent) 12%,var(--bg));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+  25%,100%{border-color:var(--line);background-color:var(--bg);box-shadow:0 0 0 0 transparent;color:var(--muted)}}
+@keyframes txf-cap{0%{opacity:0;translate:0 8px}3%,20%{opacity:1;translate:0 0}24%,100%{opacity:0;translate:0 -6px}}
+@media (prefers-reduced-motion:no-preference){
+  .txf-go .txf-pkt{animation:txf-pkth 16s ease-in-out infinite}
+  .txf-go .txf-n{animation:txf-on 16s linear infinite}
+  .txf-go .txf-n2{animation-delay:4.3s}.txf-go .txf-n3{animation-delay:8.3s}.txf-go .txf-n4{animation-delay:12.3s}
+  .txf-go .txf-caps{display:grid}
+  .txf-go .txf-c{grid-area:1/1;margin:0;opacity:0;animation:txf-cap 16s linear infinite}
+  .txf-go .txf-c2{animation-delay:4.3s}.txf-go .txf-c3{animation-delay:8.3s}.txf-go .txf-c4{animation-delay:12.3s}
+  @media (max-width:560px){.txf-go .txf-pkt{animation-name:txf-pktv}}
+}

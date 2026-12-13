@@ -1,5 +1,7 @@
 [build]
   publish = "."
+  # Stamps the service-worker cache name and ?v= cache-busters with a content hash on every deploy.
+  command = "node scripts/build.mjs"
 
 # Redirects live in _redirects and headers in _headers (single source each).
 

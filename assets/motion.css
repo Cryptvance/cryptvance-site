@@ -1,0 +1,58 @@
+/* Motion for the Markets and Halving pages. Everything here is gated on prefers-reduced-motion: no-preference. */
+
+/* ---------- Markets: skeleton rows, row fade-in, sparkline draw-in ---------- */
+.sk-row td{padding:13px 10px}
+.sk-row i{display:block;height:12px;border-radius:6px;margin-left:auto;background:var(--line)}
+.sk-row td:nth-child(1) i{width:16px;margin-left:0}
+.sk-row td:nth-child(2) i{width:64px;margin-left:0}
+.sk-row td:nth-child(3) i{width:70px}
+.sk-row td:nth-child(4) i{width:54px}
+.sk-row td:nth-child(5) i{width:44px}
+.sk-row td:nth-child(6) i{width:56px;height:20px}
+.cv-tbl tbody tr.sk-row{cursor:default}
+.cv-tbl tbody tr.sk-row:hover{background:none}
+@keyframes mv-sh{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes mv-row{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mv-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mv-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .sk-row i{background:linear-gradient(90deg,var(--line) 0%,color-mix(in srgb,var(--line) 55%,var(--surface)) 50%,var(--line) 100%);background-size:220% 100%;animation:mv-sh 1.3s ease-in-out infinite}
+  tbody.mv-first tr{animation:mv-row .5s cubic-bezier(.2,.7,.2,1) both}
+  tbody.mv-first tr:nth-child(1){animation-delay:0ms}tbody.mv-first tr:nth-child(2){animation-delay:45ms}tbody.mv-first tr:nth-child(3){animation-delay:90ms}tbody.mv-first tr:nth-child(4){animation-delay:135ms}tbody.mv-first tr:nth-child(5){animation-delay:180ms}tbody.mv-first tr:nth-child(6){animation-delay:225ms}tbody.mv-first tr:nth-child(7){animation-delay:270ms}tbody.mv-first tr:nth-child(8){animation-delay:315ms}tbody.mv-first tr:nth-child(9){animation-delay:360ms}tbody.mv-first tr:nth-child(10){animation-delay:405ms}tbody.mv-first tr:nth-child(11){animation-delay:450ms}tbody.mv-first tr:nth-child(12){animation-delay:495ms}tbody.mv-first tr:nth-child(13){animation-delay:540ms}tbody.mv-first tr:nth-child(14){animation-delay:585ms}tbody.mv-first tr:nth-child(15){animation-delay:630ms}tbody.mv-first tr:nth-child(16){animation-delay:675ms}
+  .mv-draw polyline{stroke-dasharray:1;animation:mv-draw .9s cubic-bezier(.3,.6,.2,1) .25s both}
+  .mv-draw polygon{animation:mv-fade .7s ease-out .7s both}
+}
+
+/* ---------- Halving: progress ring ---------- */
+.hv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 28px}
+.hv-top .cd{flex:1 1 300px;min-width:0}
+.hv-ring{position:relative;flex:none;width:150px;height:150px;margin:6px 0 0}
+.hv-ring svg{display:block;width:100%;height:100%}
+.hv-ring circle{fill:none;stroke-width:9}
+.hv-trk{stroke:var(--line)}
+.hv-arc{stroke:url(#hv-g);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.hv-g1{stop-color:#f7931a}
+.hv-g2{stop-color:var(--accent)}
+.hv-rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.hv-rc b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.hv-rc span{margin-top:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.hv-arc{transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}}
+
+/* ---------- Halving: flip digits ---------- */
+.fd{--fdbg:color-mix(in srgb,var(--text) 8%,var(--bg));position:relative;display:inline-block;width:.68em;height:1.2em;margin:0 .04em;vertical-align:top;perspective:1em;font-weight:800;line-height:1.2em}
+.fd::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.4);z-index:3}
+.fd-h,.fd-fl{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--fdbg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fd-h>span,.fd-fl>span{display:block;height:1.2em;line-height:1.2em;text-align:center}
+.fd-top,.fd-ft{top:0;border-radius:.14em .14em 0 0}
+.fd-bot,.fd-fb{bottom:0;border-radius:0 0 .14em .14em}
+.fd-bot>span,.fd-fb>span{margin-top:-.6em}
+.fd-ft,.fd-fb{visibility:hidden;z-index:2}
+.fd-ft{transform-origin:50% 100%}
+.fd-fb{transform-origin:50% 0;transform:rotateX(90deg)}
+@keyframes fd-t{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fd-b{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@media (prefers-reduced-motion:no-preference){
+  .fd.go .fd-ft{visibility:visible;animation:fd-t .28s ease-in both}
+  .fd.go .fd-fb{visibility:visible;animation:fd-b .28s ease-out .28s both}
+}
+.hv-ring{border:0;background:none;box-shadow:none;padding:0;border-radius:0}

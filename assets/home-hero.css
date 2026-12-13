@@ -1,0 +1,120 @@
+/* Home hero (tagline, halving chip, live BTC/ETH/SOL strip) and myth flip cards.
+   Loaded only by index.html, after the main bundle. Uses the theme variables from the bundle, so light and dark both work.
+   No inline styles are needed anywhere (the site CSP blocks them). */
+
+/* ---------- Hero ---------- */
+.home-hero{padding-top:34px;padding-bottom:0;text-align:center}
+.hh-chip{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:600 14px/1.3 Inter,system-ui,sans-serif;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.hh-chip:hover,.hh-chip:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.hh-chip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hh-chip b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hh-chip .hh-go{color:var(--accent);font-weight:700}
+.hh-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.hh-tag{margin:18px 0 10px;font:800 clamp(38px,8vw,68px)/1.05 "Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.025em;color:var(--text)}
+.hh-tag span{color:var(--accent)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hh-tag span{background:linear-gradient(90deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+}
+.hh-sub{margin:0 auto;max-width:34em;color:var(--muted);font-size:clamp(16px,2.6vw,19px);text-wrap:balance}
+
+/* ---------- Live strip ---------- */
+.hh-strip-wrap{padding-top:20px;padding-bottom:0}
+.hh-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:760px;margin:0 auto}
+.hh-card{display:grid;gap:2px;min-width:0;padding:12px 14px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;transition:border-color .2s,transform .2s var(--ease,ease)}
+.hh-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.hh-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hh-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.hh-top b{font:800 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.hh-top i{font-style:normal;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hh-px{font:700 clamp(15px,3.8vw,20px)/1.25 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hh-ch{font:700 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.hh-ch.up{color:var(--accent)}
+.hh-ch.dn{color:var(--neg)}
+.hh-sp{margin-top:6px;height:34px;color:var(--muted)}
+.hh-sp svg{display:block;width:100%;height:34px}
+.hh-sp polyline{vector-effect:non-scaling-stroke}
+.hh-sp.sp-up polyline{stroke:var(--accent)}
+.hh-sp.sp-up polygon{fill:var(--accent)}
+.hh-sp.sp-dn polyline{stroke:var(--neg)}
+.hh-sp.sp-dn polygon{fill:var(--neg)}
+.hh-card:not(.ready) .hh-px,.hh-card:not(.ready) .hh-ch{opacity:.55}
+.hh-note{max-width:760px;margin:10px auto 0;font-size:13px;text-align:center}
+@media (max-width:480px){
+  .hh-strip{gap:8px}
+  .hh-card{padding:10px 10px 8px}
+  .hh-top i{display:none}
+  .hh-chip{font-size:13px;padding:8px 14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hh-dot{animation:hh-pulse 2.4s ease-out infinite}
+  @keyframes hh-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+}
+@media (prefers-reduced-motion:reduce){.hh-card,.hh-chip{transition:none}.hh-card:hover{transform:none}}
+
+/* ---------- Myth flip cards (pure CSS: a hidden checkbox holds the state) ---------- */
+.flip{position:relative;perspective:1100px}
+.flip-cb{position:absolute;width:1px;height:1px;margin:-1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.flip-in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .6s var(--ease,ease)}
+.flip-cb:checked ~ .flip-in{transform:rotateY(180deg)}
+.flip-cb:focus-visible ~ .flip-in{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-card,16px)}
+.flip-face{position:relative;grid-area:1/1;display:flex;flex-direction:column;gap:2px;min-height:210px;padding:22px 22px 52px;border:1px solid var(--line);border-radius:var(--r-card,16px);background:var(--surface);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:border-color .2s,visibility 0s linear .3s}
+.flip-face::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--neg)}
+.flip-back{transform:rotateY(180deg);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.flip-back::before{background:var(--accent)}
+/* Only the visible face is exposed to keyboards and screen readers; the swap happens at the half-way point of the turn. */
+.flip-front{visibility:visible}
+.flip-back{visibility:hidden}
+.flip-cb:checked ~ .flip-in .flip-front{visibility:hidden}
+.flip-cb:checked ~ .flip-in .flip-back{visibility:visible;transition-delay:0s}
+.flip:hover .flip-face{border-color:var(--accent)}
+.flip-face h3{margin:0 0 8px;font:700 18px/1.3 "Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--text)}
+.flip-face p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.flip-face .vb{align-self:flex-start}
+.v-fact{color:var(--accent)}
+/* The whole face is the tap target: an empty label stretches over it. The link on the back sits above it. */
+.flip-t{position:absolute;inset:0;cursor:pointer;border-radius:inherit}
+.flip-hint{position:absolute;left:22px;bottom:18px;font:700 14px/1.2 Inter,system-ui,sans-serif;color:var(--accent);pointer-events:none}
+.flip-link{position:relative;z-index:1;align-self:flex-start;margin-top:12px;color:var(--text);font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.flip-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.flip-in,.flip-face{transition:none}.flip-cb:checked ~ .flip-in .flip-back{transition-delay:0s}}
+
+/* ---------- v132: hero shimmer ---------- */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hh-tag span{background-image:linear-gradient(90deg,var(--accent) 0%,var(--gold) 33%,var(--accent) 66%,var(--gold) 100%);background-size:300% 100%;background-position:0 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .hh-tag span{animation:hh-shimmer 9s ease-in-out infinite alternate}
+  }
+  @keyframes hh-shimmer{to{background-position:100% 0}}
+}
+
+/* ---------- v132: home spacing rhythm (one gap between sections) ---------- */
+main .home-learn{padding-top:44px;padding-bottom:0}
+main .home-learn.trust{margin-top:0;padding-top:44px}
+main .home-learn.trust .rv{margin-bottom:12px}
+main .home-learn.trust ul{margin-bottom:0}
+@media (max-width:719px){
+  main .home-learn{padding-top:30px}
+  main .home-learn.trust{padding-top:30px}
+  main .home-search{padding-top:18px}
+  .hn-h{margin-bottom:14px}
+  footer.ft{margin-top:32px}
+}
+
+/* ---------- v132: myth cards become a swipeable row on phones ---------- */
+@media (max-width:719px){
+  .home-learn .grid.flips{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;
+    margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .home-learn .grid.flips::-webkit-scrollbar{display:none}
+  .home-learn .grid.flips .flip{flex:0 0 min(86%,340px);display:block;scroll-snap-align:start;animation:none}
+  .home-learn .grid.flips .flip-face{min-height:0;padding:18px 18px 46px}
+  .home-learn .grid.flips .flip-face h3{font-size:17px;margin-bottom:6px}
+  .home-learn .grid.flips .flip-hint{left:18px;bottom:15px}
+  .home-learn .grid.flips .flip-front{justify-content:center;gap:10px;padding-bottom:46px}
+  .home-learn .grid.flips .flip-front h3{font-size:20px;margin:0}
+  .home-learn .grid.flips .flip-back{padding-bottom:16px}
+  .home-learn .grid.flips .flip-back .flip-hint{display:none}
+  .home-learn .grid.flips .flip-back p{font-size:14px;line-height:1.45}
+  .home-learn .grid.flips .flip-link{margin-top:8px}
+}
