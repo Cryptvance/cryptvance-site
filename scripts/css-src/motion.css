@@ -56,3 +56,27 @@
   .fd.go .fd-fb{visibility:visible;animation:fd-b .28s ease-out .28s both}
 }
 .hv-ring{border:0;background:none;box-shadow:none;padding:0;border-radius:0}
+
+/* v138: glowing head on the halving progress ring; it rides the end of the arc */
+.hv-head{transform-box:view-box;transform-origin:60px 60px}
+.hv-hd{fill:#fff;stroke:#f7931a;stroke-width:2.5}
+.hv-halo{fill:#f7931a;opacity:.28}
+@media (prefers-reduced-motion:no-preference){
+  .hv-head{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+  .hv-halo{animation:hv-halo 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes hv-halo{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+}
+
+/* v141: live price flash on Markets (the arrow keeps it readable without colour) and steady digits */
+.cv-pr,.cv-ch,.cv-mc,.hv-top b,.u-hgrid b,.hv-rc b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .cv-pr.mv-up,.cv-pr.mv-dn{position:relative;border-radius:8px}
+  .cv-pr.mv-up{animation:mv-up 1.6s ease-out}
+  .cv-pr.mv-dn{animation:mv-dn 1.6s ease-out}
+  .cv-pr.mv-up::before,.cv-pr.mv-dn::before{position:absolute;left:2px;top:50%;translate:0 -50%;font-size:9px;line-height:1;animation:mv-arrow 1.6s ease-out both}
+  .cv-pr.mv-up::before{content:"\25B2"}
+  .cv-pr.mv-dn::before{content:"\25BC"}
+  @keyframes mv-up{0%,30%{background:var(--flash-up);color:var(--accent)}100%{background:transparent}}
+  @keyframes mv-dn{0%,30%{background:var(--flash-dn);color:var(--neg)}100%{background:transparent}}
+  @keyframes mv-arrow{0%,40%{opacity:1}100%{opacity:0}}
+}

@@ -1,0 +1,63 @@
+/* Classic footer (v144): gold hairline with a diamond ornament, brand block, four link columns, pledge line, legal bar.
+   Loaded after the main bundle on every page. Colours come from the theme tokens, so light, dark and high contrast all follow. */
+footer.ft{margin-top:48px;padding-top:58px;padding-inline:20px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 7%,var(--foot-bg)),var(--foot-bg) 170px)}
+footer.ft .ft-orn{position:absolute;left:50%;top:0;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--foot-bg);border:1.5px solid var(--gold);box-shadow:0 0 0 6px var(--foot-bg);pointer-events:none}
+footer.ft .ft-in{display:grid;grid-template-columns:1fr;gap:38px;max-width:1100px;margin:0 auto;text-align:left}
+footer.ft .ft-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+footer.ft .ft-logo{display:inline-flex;align-items:center;gap:12px;color:var(--chrome-fg);text-decoration:none}
+footer.ft a.ft-logo:hover{text-decoration:none}
+footer.ft .ft-logo img{width:44px;height:44px;border-radius:10px;box-shadow:0 0 0 1px var(--cv-gold-line)}
+footer.ft .ft-word{font:700 20px/1 Orbitron,Inter,system-ui,sans-serif;letter-spacing:.22em;
+  background:linear-gradient(90deg,var(--gold),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+footer.ft .ft-lock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}
+footer.ft .ft-tag{display:block;font:700 10px/1 Orbitron,Inter,system-ui,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:var(--gold)}
+footer.ft .ft-brand .ft-social{justify-content:center;margin:16px 0 0;gap:14px}
+footer.ft .ft-nav{display:grid;grid-template-columns:1fr 1fr;gap:34px 22px}
+footer.ft .ft-h{margin:0 0 8px;padding-bottom:12px;border-bottom:1px solid var(--cv-gold-line);
+  font:700 11px/1 Orbitron,Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+footer.ft .ft-col ul{display:block}
+footer.ft .ft-col a{display:flex;align-items:center;min-height:42px;color:var(--chrome-muted);font-weight:500;font-size:14.5px;text-decoration:none;
+  transition:color .15s,padding-left .15s}
+footer.ft .ft-col a:hover,footer.ft .ft-col a:focus-visible{color:var(--gold);padding-left:6px;text-decoration:none}
+footer.ft .ft-bar{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:1100px;margin:40px auto 0;padding-top:18px;border-top:1px solid var(--chrome-line);text-align:center}
+footer.ft .ft-copy{margin:0;font-size:13px;line-height:1.6;color:var(--foot-legal)}
+footer.ft .ft-bar .ft-legal{max-width:none;margin:0!important;text-align:center!important}
+footer.ft a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+@media (min-width:560px){footer.ft .ft-nav{grid-template-columns:repeat(4,1fr);gap:34px 20px}}
+@media (min-width:820px){
+  footer.ft .ft-in{grid-template-columns:minmax(260px,1fr) 2fr;gap:64px}
+  footer.ft .ft-brand{align-items:flex-start;text-align:left}
+    footer.ft .ft-brand .ft-social{justify-content:flex-start;margin-left:-4px}
+  footer.ft .ft-bar{align-items:flex-start;text-align:left}
+  footer.ft .ft-bar .ft-legal{text-align:left!important;margin-left:-11px!important}
+}
+@media (prefers-reduced-motion:reduce){footer.ft .ft-col a{transition:none}footer.ft .ft-col a:hover,footer.ft .ft-col a:focus-visible{padding-left:0}}
+:root[data-contrast="more"] footer.ft{background:var(--foot-bg)}
+:root[data-contrast="more"] footer.ft .ft-word{background:none;color:var(--chrome-fg);-webkit-text-fill-color:currentColor}
+:root[data-contrast="more"] footer.ft .ft-col a{color:var(--chrome-fg)}
+@media print{footer.ft{display:none}}
+footer.ft .ft-bar .ft-legal a{color:var(--chrome-muted);font-weight:500;text-decoration:none;transition:color .15s}
+footer.ft .ft-bar .ft-legal a:hover,footer.ft .ft-bar .ft-legal a:focus-visible{color:var(--gold);text-decoration:none}
+:root[data-contrast="more"] footer.ft .ft-bar .ft-legal a{color:var(--chrome-fg);text-decoration:underline}
+@media (max-width:559px){
+  }
+/* Phone: no mission line; logo first, then the link columns, with the X, theme and contrast buttons moved below them */
+@media (max-width:819px){
+  footer.ft .ft-brand{display:contents}
+    footer.ft .ft-logo{justify-self:center}
+  footer.ft .ft-nav{order:1}
+  footer.ft .ft-brand .ft-social{order:2;justify-self:center;margin:0}
+  footer.ft .ft-in{gap:30px}
+}
+/* Phone: centre the link columns (headings, underlines and links) */
+@media (max-width:559px){
+  footer.ft .ft-col{text-align:center}
+  footer.ft .ft-h{display:table;margin-inline:auto}
+  footer.ft .ft-col a{justify-content:center}
+  footer.ft .ft-col a:hover,footer.ft .ft-col a:focus-visible{padding-left:0}
+}
+@media (max-width:559px){footer.ft .ft-col li{display:block;width:100%}footer.ft .ft-col a{width:100%}}
+footer.ft .ft-col{display:block;min-width:0}
+footer.ft .ft-col ul{width:100%}

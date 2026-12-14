@@ -1,5 +1,5 @@
 /* Cryptvance engagement features. Everything runs in the browser; nothing is sent anywhere.
-   1) reading-progress bar on articles  2) Save button on articles  3) the Saved page list */
+   1) Save button on articles  2) the Saved page list (the reading-progress bar lives in polish.js) */
 (function () {
   'use strict';
   var KEY = 'cv:saved', path = location.pathname.replace(/\.html$/, '');
@@ -9,20 +9,6 @@
   function track(n) { try { window.umami && window.umami.track(n); } catch (e) {} }
   var KINDS = { g: 'Glossary', guides: 'Guide', facts: 'Fact check', scams: 'Scam alert', security: 'Security tip' };
   var seg = path.split('/')[1], isArticle = !!KINDS[seg] && path.split('/').length === 3 && !!document.querySelector('main .art');
-
-  /* ---------- reading progress ---------- */
-  if (isArticle) {
-    var bar = el('div', 'rp-bar'); bar.setAttribute('aria-hidden', 'true');
-    var fill = el('div', 'rp-fill'); bar.appendChild(fill); document.body.appendChild(bar);
-    var busy = false;
-    function upd() {
-      busy = false;
-      var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-      fill.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, h.scrollTop / max)) : 0).toFixed(3) + ')';
-    }
-    addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(upd); } }, { passive: true });
-    addEventListener('resize', upd); upd();
-  }
 
   /* ---------- Save button ---------- */
   if (isArticle) {

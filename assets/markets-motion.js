@@ -44,6 +44,26 @@
   }
   function finish() { clearTimeout(timer); tb.classList.remove('mv-first'); state = 'done'; }
 
+  /* Live price flash: each 60s refresh rebuilds the rows, so compare every price with the one we saw last time.
+     Only refreshes 25 s to 2.5 min apart count, so the jump from a cached table to the first live prices does not flash. */
+  var last = { t: 0, m: {} };
+  function flash(c, up) {
+    c.classList.remove('mv-up', 'mv-dn'); void c.offsetWidth; c.classList.add(up ? 'mv-up' : 'mv-dn');
+    setTimeout(function () { c.classList.remove('mv-up', 'mv-dn'); }, 1700);
+  }
+  function diff() {
+    var now = Date.now(), gap = now - last.t, ok = last.t && gap > 25000 && gap < 150000 && state === 'done' && !reduce, m = {};
+    [].forEach.call(tb.rows, function (r) {
+      var id = r.getAttribute('data-id'), c = r.querySelector('.cv-pr');
+      if (!id || !c) return;
+      var v = parseFloat(c.textContent.replace(/[^\d.]/g, ''));
+      if (!(v > 0)) return;
+      var o = last.m[id]; m[id] = v;
+      if (ok && o && v !== o) flash(c, v > o);
+    });
+    last = { t: now, m: m };
+  }
+
   new MutationObserver(function (list) {
     var rebuilt = false;   /* one table rebuild adds many rows: act once per batch, not once per row */
     for (var i = 0; i < list.length; i++) {
@@ -54,6 +74,7 @@
         for (var k = 0; k < r.addedNodes.length; k++) arm(r.addedNodes[k]);   /* a sparkline that arrived late */
       }
     }
+    if (rebuilt) diff();
     if (rebuilt) { if (state === 'skeleton') reveal(); else if (state === 'revealing') { if (again++ < 2) reveal(); else finish(); } }
     else if (state === 'skeleton' && !tb.querySelector('.sk-row')) { tb.removeAttribute('aria-busy'); state = 'done'; }
   }).observe(tb, { childList: true, subtree: true });

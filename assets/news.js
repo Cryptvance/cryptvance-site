@@ -73,8 +73,8 @@
       }
       var d = CV.el('div'); d.appendChild(CV.el('b', '', n.title));
       var ai = aiOf(n);
-      if (ai && lim > 8) { var ap = CV.el('p', 'muted cv-ai-t'); ap.appendChild(CV.el('span', 'cv-ai', 'AI summary')); ap.appendChild(document.createTextNode(ai)); d.appendChild(ap); }
-      else if (n.desc && lim > 8) d.appendChild(CV.el('p', 'muted', n.desc.length > 180 ? n.desc.slice(0, 177).replace(/\s+\S*$/, '') + '…' : n.desc));
+      if (ai && (lim > 8 || box.hasAttribute('data-detail'))) { var ap = CV.el('p', 'muted cv-ai-t'); ap.appendChild(CV.el('span', 'cv-ai', 'AI summary')); ap.appendChild(document.createTextNode(ai)); d.appendChild(ap); }
+      else if (n.desc && (lim > 8 || box.hasAttribute('data-detail'))) d.appendChild(CV.el('p', 'muted', n.desc.length > 180 ? n.desc.slice(0, 177).replace(/\s+\S*$/, '') + '…' : n.desc));
       d.appendChild(CV.el('small', 'muted', (n.source || 'News') + (n.ts ? ' \u00b7 ' + CV.ago(n.ts) : '')));
       a.appendChild(d);
       a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button || !window.HTMLDialogElement) return; e.preventDefault(); openCard(n, a); });

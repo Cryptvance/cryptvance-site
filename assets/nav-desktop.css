@@ -1,0 +1,39 @@
+/* Desktop navigation (v143). Inline links with "Learn" and "Stay safe" dropdowns from 900px up.
+   Below 900px nothing here applies: phones and small tablets keep the hamburger menu and the bottom tab bar.
+   The header is dark in both themes, so the colours match the existing .menu panel. */
+.dnav{display:none}
+@media (min-width:900px){
+  .nav{gap:28px}
+  .nav .navr,.nav .menu,.menu-scrim{display:none!important}
+  .nav .dnav{display:flex;align-items:center;gap:2px;margin-left:auto;min-width:0}
+  .dnav>a,.dd-b{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:#e6fffa;font:700 15px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease}
+  .dnav>a:hover,.dd-b:hover,.dd.open>.dd-b{background:#121a33}
+  .dnav>a:focus-visible,.dd-b:focus-visible,.dd-p a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #e0bf7a}
+  .dnav>a[aria-current="page"],.dd.is-current>.dd-b{background:#e0bf7a;color:#0b1020}
+  .dd-b svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+  .dd.open>.dd-b svg{transform:rotate(180deg)}
+  .dn-pill{margin-left:6px;padding:3px 7px;border-radius:999px;background:#2de2c4;color:#0b1020;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+  .dnav>a[aria-current="page"] .dn-pill{background:#0b1020;color:#e0bf7a}
+  .dn-search{width:40px;padding:0!important;justify-content:center;margin-left:4px}
+  .dn-search svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+  .dd{position:relative}
+  .dd-p{position:absolute;top:calc(100% + 12px);right:0;z-index:70;display:grid;gap:2px;min-width:320px;padding:8px;background:#0b1020;border:1px solid #1f2a4d;border-radius:18px;box-shadow:0 22px 44px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+  .dd-p::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px} /* keeps hover alive across the gap */
+  .dd.open>.dd-p,.dnav:not(.js) .dd:hover>.dd-p,.dnav:not(.js) .dd:focus-within>.dd-p{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+  .dd-p a{display:grid;gap:2px;padding:11px 14px;border-radius:12px;color:#e6fffa;text-decoration:none}
+  .dd-p a b{font-size:15px;font-weight:800}
+  .dd-p a small{font-size:13px;font-weight:500;color:#9aa7c0}
+  .dd-p a:hover{background:#121a33}
+  .dd-p a[aria-current="page"]{background:#e0bf7a;color:#0b1020}
+  .dd-p a[aria-current="page"] small{color:#0b3b33}
+  .dd-p .dd-all{margin-top:4px;padding-top:12px;border-top:1px solid #1f2a4d;border-radius:0 0 12px 12px}
+}
+@media (min-width:900px) and (max-width:1023px){
+  .dnav>a,.dd-b{padding:0 10px;font-size:14px}
+  .nav{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dd-p,.dd-b svg,.dnav>a,.dd-b{transition:none}
+}
+@media print{.dnav{display:none!important}}
