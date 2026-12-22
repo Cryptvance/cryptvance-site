@@ -6,7 +6,8 @@ const ALLOWED = new Set([
   'www.coindesk.com',
   'decrypt.co',
   'bitcoinmagazine.com',
-  'www.cnbc.com',
+  'www.theblock.co',
+  'cryptoslate.com',
 ]);
 const MAX_BYTES = 2_000_000;
 const MAX_HOPS = 3;

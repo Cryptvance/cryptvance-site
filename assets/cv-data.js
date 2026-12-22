@@ -186,32 +186,45 @@
   }
   /* each feed: our proxy first, rss2json only if that fails */
   function feed(url, name) { var a = xml(url, name), b = rss(url, name); return function () { return a().catch(b); }; }
+  /* Crypto-only gate. Every publisher also runs general business and tech stories, so each story must prove it is about crypto:
+     a crypto term in the headline, or at least two in the summary (one passing mention is not enough). */
+  var CRYPTO = /\b(bitcoins?|btc|ethereum|ether|eth|crypto[a-z-]*|blockchains?|stablecoins?|defi|web3|nfts?|altcoins?|meme ?coins?|solana|xrp|dogecoin|doge|cardano|bnb|litecoin|toncoin|binance|coinbase|kraken|bybit|okx|bitget|bitfinex|tether|usdt|usdc|metamask|uniswap|hyperliquid|aave|chainlink|polkadot|sui network|on-?chain|digital[- ]assets?|digital currenc(y|ies)|cbdcs?|tokeni[sz](e|ed|es|ing|ation)|tokens? (sales?|launch(es)?|unlocks?|burns?|holders?)|satoshi|saylor|microstrategy|halving|airdrops?|staking|mt\.? gox)\b/gi;
+  var PUBLISHERS = /\b(bitcoin magazine|cryptoslate|cointelegraph|coindesk|the block|decrypt)\b/gi;
+  CV.isCrypto = function (n) {
+    function hits(t) { return (String(t || '').match(CRYPTO) || []).length; }
+    var title = String((n && n.title) || '');
+    /* "Ripple" the company, not "ripple effects" */
+    if (hits(title) || /\bRipple\b(?![- ][Ee]ffect)/.test(title)) return true;
+    return hits(String((n && (n.desc || n.summary)) || '').replace(PUBLISHERS, ' ')) >= 2;
+  };
+
   var newsP = null;
   CV.news = function () {
-    var c = null; try { c = JSON.parse(localStorage.getItem('cvd:news2') || 'null'); } catch (e) {}
+    var c = null; try { c = JSON.parse(localStorage.getItem('cvd:news3') || 'null'); } catch (e) {}
     if (c && c.d && Date.now() - c.t < 300000) return Promise.resolve({ data: c.d, stale: false, t: c.t });
     if (newsP) return newsP;
     function safe(fn) { return Promise.resolve().then(fn).catch(function () { return []; }); }
     function merge(lists) {
       var seen = {}, list = [];
       lists.forEach(function (l) { (l || []).forEach(function (n) { var k = (n.url || n.title || '').split('?')[0]; if (n.title && k && !seen[k]) { seen[k] = 1; list.push(n); } }); });
+      list = list.filter(CV.isCrypto);
       list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
       return list.slice(0, 90);
     }
     /* v97: CryptoCompare news removed (it returns 401). Ask the RSS feeds in parallel; if all are empty, try the proxy fallback. */
     var p = Promise.resolve([]).then(function (first) {
       var list = merge([first]);
-      /* v95: always pull the crypto desks plus two general-finance feeds, so the importance filter has enough to choose from. */
+      /* Crypto publishers only. General finance feeds (CNBC) were removed; CV.isCrypto screens what is left. */
       return Promise.all([
         safe(feed('https://cointelegraph.com/rss', 'Cointelegraph')),
         safe(feed('https://www.coindesk.com/arc/outboundfeeds/rss/', 'CoinDesk')),
         safe(feed('https://decrypt.co/feed', 'Decrypt')),
         safe(feed('https://bitcoinmagazine.com/feed', 'Bitcoin Magazine')),
-        safe(feed('https://www.cnbc.com/id/10000664/device/rss/rss.html', 'CNBC')),
-        safe(feed('https://www.cnbc.com/id/100003114/device/rss/rss.html', 'CNBC'))
+        safe(feed('https://www.theblock.co/rss.xml', 'The Block')),
+        safe(feed('https://cryptoslate.com/feed/', 'CryptoSlate'))
       ]).then(function (all) { return merge([list].concat(all)); });
     }).then(function (list) {
-      if (list.length) { try { localStorage.setItem('cvd:news2', JSON.stringify({ t: Date.now(), d: list })); } catch (e) {} return { data: list, stale: false, t: Date.now() }; }
+      if (list.length) { try { localStorage.setItem('cvd:news3', JSON.stringify({ t: Date.now(), d: list })); } catch (e) {} return { data: list, stale: false, t: Date.now() }; }
       if (c && c.d) return { data: c.d, stale: true, t: c.t };
       throw new Error('all sources failed');
     });

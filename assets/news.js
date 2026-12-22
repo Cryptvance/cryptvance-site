@@ -118,7 +118,7 @@
     if (!feed && !(own && (own.posts || []).length)) return; /* keep the skeleton until something real arrives */
     var c = own || {}, hid = {};
     (c.hidden || []).forEach(function (u) { hid[String(u).trim()] = 1; });
-    var mine = (c.posts || []).filter(function (p) { return p && p.title && /^https:\/\//.test(p.url || ''); });
+    var mine = (c.posts || []).filter(function (p) { return p && p.title && /^https:\/\//.test(p.url || '') && (p.pin || CV.isCrypto(p)); });
     var rest = onlyImportant((feed ? feed.data : []).filter(function (n) { return !hid[n.url]; })).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     var pins = mine.filter(function (p) { return p.pin; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     var others = mine.filter(function (p) { return !p.pin; }).concat(rest).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
@@ -148,7 +148,7 @@
   var _compose = compose;
   compose = function () { _compose(); showShared(false); };
 
-  var pk = CV.peek && CV.peek('news2');
+  var pk = CV.peek && CV.peek('news3');
   if (pk && pk.data && pk.data.length) { feed = { data: pk.data, t: pk.t, stale: true }; compose(); }
   go(); setInterval(function () { if (!document.hidden) go(); }, 300000);
 })();

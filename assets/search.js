@@ -35,7 +35,7 @@
 
   function load() {
     if (data) return Promise.resolve(data);
-    return fetch('/assets/search-index.json?v=4c8e8ad0').then(function (r) { return r.json(); }).then(function (d) {
+    return fetch('/assets/search-index.json?v=feabe1fb').then(function (r) { return r.json(); }).then(function (d) {
       d.forEach(function (p) { p._t = p.t.toLowerCase(); p._d = p.d.toLowerCase(); p._x = p.x.toLowerCase(); p._w = words(p.t + ' ' + p.d); p._k = kindOf(p.u); });
       data = d; return d;
     });
