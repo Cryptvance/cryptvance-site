@@ -148,7 +148,7 @@
   var _compose = compose;
   compose = function () { _compose(); showShared(false); };
 
-  var pk = CV.peek && CV.peek('news3');
+  var pk = CV.peek && CV.peek('news4');
   if (pk && pk.data && pk.data.length) { feed = { data: pk.data, t: pk.t, stale: true }; compose(); }
   go(); setInterval(function () { if (!document.hidden) go(); }, 300000);
 })();

@@ -156,12 +156,21 @@
 
   /* ---- News: RSS feeds via rss2json, proxy fallback ---- */
   function plain(h) { try { return (new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } }
+  /* Many feeds (CryptoSlate, for one) only put the picture inside the story's HTML. */
+  function inlineImg(h) { var m = /<img[^>]+src=["'](https:\/\/[^"']+)/i.exec(String(h || '')); return m ? m[1].replace(/&amp;/g, '&') : ''; }
+  /* A publisher's label must never sit on another publisher's stories: reject a reply whose links are mostly on a different site. */
+  function fromPublisher(feed, list) {
+    function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+    var want = host(feed), ok = list.filter(function (n) { return host(n.url) === want; }).length;
+    if (!ok || ok * 2 < list.length) throw new Error('wrong feed');
+    return list;
+  }
   function rss(feed, name) {
     return function () {
       return jfetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed)).then(function (d) {
         if (d.status && d.status !== 'ok') throw new Error('rss');
         return d.items.map(function (i) {
-          return { title: plain(i.title), url: i.link, source: name, ts: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z') || Date.parse(i.pubDate) || 0, img: i.thumbnail || '', desc: plain(i.description).slice(0, 600) };
+          return { title: plain(i.title), url: i.link, source: name, ts: Date.parse(String(i.pubDate).replace(' ', 'T') + 'Z') || Date.parse(i.pubDate) || 0, img: i.thumbnail || (i.enclosure && i.enclosure.link) || inlineImg(i.content || i.description), desc: plain(i.description).slice(0, 600) };
         });
       });
     };
@@ -177,6 +186,7 @@
           var im = '', m = i.getElementsByTagName('media:thumbnail')[0] || i.getElementsByTagName('media:content')[0], en = i.getElementsByTagName('enclosure')[0];
           if (m && m.getAttribute('url')) im = m.getAttribute('url');
           else if (en && /^image\//.test(en.getAttribute('type') || '') && en.getAttribute('url')) im = en.getAttribute('url');
+          if (!im) im = inlineImg(g('content:encoded') || g('description'));
           if (!/^https:\/\//.test(im)) im = '';
           out.push({ title: plain(g('title')), url: g('link').trim(), source: name, ts: Date.parse(g('pubDate')) || 0, img: im, desc: plain(g('description')).slice(0, 600) });
         });
@@ -185,7 +195,7 @@
     };
   }
   /* each feed: our proxy first, rss2json only if that fails */
-  function feed(url, name) { var a = xml(url, name), b = rss(url, name); return function () { return a().catch(b); }; }
+  function feed(url, name) { var a = xml(url, name), b = rss(url, name), check = function (l) { return fromPublisher(url, l); }; return function () { return a().then(check).catch(function () { return b().then(check); }); }; }
   /* Crypto-only gate. Every publisher also runs general business and tech stories, so each story must prove it is about crypto:
      a crypto term in the headline, or at least two in the summary (one passing mention is not enough). */
   var CRYPTO = /\b(bitcoins?|btc|ethereum|ether|eth|crypto[a-z-]*|blockchains?|stablecoins?|defi|web3|nfts?|altcoins?|meme ?coins?|solana|xrp|dogecoin|doge|cardano|bnb|litecoin|toncoin|binance|coinbase|kraken|bybit|okx|bitget|bitfinex|tether|usdt|usdc|metamask|uniswap|hyperliquid|aave|chainlink|polkadot|sui network|on-?chain|digital[- ]assets?|digital currenc(y|ies)|cbdcs?|tokeni[sz](e|ed|es|ing|ation)|tokens? (sales?|launch(es)?|unlocks?|burns?|holders?)|satoshi|saylor|microstrategy|halving|airdrops?|staking|mt\.? gox|bitgo|galaxy digital|zcash|aptos|bittensor|ondo|world liberty|polymarket|mainnet|testnet|privacy coins?|token (plunges?|surges?|crash(es)?))\b/gi;
@@ -200,7 +210,7 @@
 
   var newsP = null;
   CV.news = function () {
-    var c = null; try { c = JSON.parse(localStorage.getItem('cvd:news3') || 'null'); } catch (e) {}
+    var c = null; try { c = JSON.parse(localStorage.getItem('cvd:news4') || 'null'); } catch (e) {}
     if (c && c.d && Date.now() - c.t < 300000) return Promise.resolve({ data: c.d, stale: false, t: c.t });
     if (newsP) return newsP;
     function safe(fn) { return Promise.resolve().then(fn).catch(function () { return []; }); }
@@ -224,7 +234,7 @@
         safe(feed('https://cryptoslate.com/feed/', 'CryptoSlate'))
       ]).then(function (all) { return merge([list].concat(all)); });
     }).then(function (list) {
-      if (list.length) { try { localStorage.setItem('cvd:news3', JSON.stringify({ t: Date.now(), d: list })); } catch (e) {} return { data: list, stale: false, t: Date.now() }; }
+      if (list.length) { try { localStorage.setItem('cvd:news4', JSON.stringify({ t: Date.now(), d: list })); } catch (e) {} return { data: list, stale: false, t: Date.now() }; }
       if (c && c.d) return { data: c.d, stale: true, t: c.t };
       throw new Error('all sources failed');
     });

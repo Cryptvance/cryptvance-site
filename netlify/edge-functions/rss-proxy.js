@@ -52,6 +52,8 @@ export default async (request) => {
     if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(text.slice(0, 2000))) return reply(502, 'Not a feed');
     return reply(200, text, {
       'Content-Type': 'application/xml; charset=utf-8',
+      // keep a separate cached copy for each feed address
+      'Netlify-Vary': 'query=url',
       // 5 min in browsers and on the edge, serve stale for 10 min while refreshing
       'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=600',
     });
