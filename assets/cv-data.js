@@ -188,7 +188,7 @@
   function feed(url, name) { var a = xml(url, name), b = rss(url, name); return function () { return a().catch(b); }; }
   /* Crypto-only gate. Every publisher also runs general business and tech stories, so each story must prove it is about crypto:
      a crypto term in the headline, or at least two in the summary (one passing mention is not enough). */
-  var CRYPTO = /\b(bitcoins?|btc|ethereum|ether|eth|crypto[a-z-]*|blockchains?|stablecoins?|defi|web3|nfts?|altcoins?|meme ?coins?|solana|xrp|dogecoin|doge|cardano|bnb|litecoin|toncoin|binance|coinbase|kraken|bybit|okx|bitget|bitfinex|tether|usdt|usdc|metamask|uniswap|hyperliquid|aave|chainlink|polkadot|sui network|on-?chain|digital[- ]assets?|digital currenc(y|ies)|cbdcs?|tokeni[sz](e|ed|es|ing|ation)|tokens? (sales?|launch(es)?|unlocks?|burns?|holders?)|satoshi|saylor|microstrategy|halving|airdrops?|staking|mt\.? gox)\b/gi;
+  var CRYPTO = /\b(bitcoins?|btc|ethereum|ether|eth|crypto[a-z-]*|blockchains?|stablecoins?|defi|web3|nfts?|altcoins?|meme ?coins?|solana|xrp|dogecoin|doge|cardano|bnb|litecoin|toncoin|binance|coinbase|kraken|bybit|okx|bitget|bitfinex|tether|usdt|usdc|metamask|uniswap|hyperliquid|aave|chainlink|polkadot|sui network|on-?chain|digital[- ]assets?|digital currenc(y|ies)|cbdcs?|tokeni[sz](e|ed|es|ing|ation)|tokens? (sales?|launch(es)?|unlocks?|burns?|holders?)|satoshi|saylor|microstrategy|halving|airdrops?|staking|mt\.? gox|bitgo|galaxy digital|zcash|aptos|bittensor|ondo|world liberty|polymarket|mainnet|testnet|privacy coins?|token (plunges?|surges?|crash(es)?))\b/gi;
   var PUBLISHERS = /\b(bitcoin magazine|cryptoslate|cointelegraph|coindesk|the block|decrypt)\b/gi;
   CV.isCrypto = function (n) {
     function hits(t) { return (String(t || '').match(CRYPTO) || []).length; }

@@ -1,7 +1,7 @@
 // Cryptvance service worker.
 // V = small app shell, rebuilt each release (just the offline page and what it needs).
 // RT = runtime cache that survives releases: every page and asset a visitor opens is kept for offline use.
-var V='cv-feabe1fb',RT='cv-rt',
+var V='cv-c89a79cb',RT='cv-rt',
 S=["/offline.html", "/assets/bundle-26884229.css", "/assets/footer.css", "/assets/theme.js", "/assets/nav.js", "/assets/nav-desktop.css", "/assets/pwa.js", "/assets/tips.js", "/assets/engage.js", "/assets/misc.js", "/assets/logo-dark.png", "/assets/logo-light.png", "/assets/logo-mark-156.png", "/assets/fonts/orbitron-700.woff2", "/assets/fonts/inter-500.woff2", "/assets/fonts/inter-700.woff2", "/manifest.webmanifest"],
 B=["bundle-261ddbea.css", "bundle-26884229.css", "bundle-62b354f3.css", "bundle-63e60225.css", "bundle-6cbc78dc.css", "bundle-b622cb63.css", "bundle-b69650e8.css", "bundle-cadf7b35.css", "bundle-f910bbc9.css"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(S.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
